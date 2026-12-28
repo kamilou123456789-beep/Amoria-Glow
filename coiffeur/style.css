@@ -14,6 +14,7 @@ p{text-wrap:pretty}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
+:is(a,button,input,select,summary){scroll-margin:96px 0 32px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .saut{position:fixed;left:12px;top:-80px;z-index:60;background:#fff;padding:12px 18px;border-radius:12px}
 .saut:focus{top:12px}
@@ -26,8 +27,9 @@ button{cursor:pointer;touch-action:manipulation}
 .marque{display:flex;align-items:center;gap:10px;font:800 1.5rem/1 Darker,sans-serif;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;min-height:44px}
 .marque svg{width:17px;height:24px;flex:none}
 .barre nav{display:flex;gap:4px;margin-left:auto}
-.barre nav a{padding:10px 13px;text-decoration:none;font-weight:500;font-size:.98rem;border-radius:99px;min-height:44px}
+.barre nav a{padding:10px 13px;text-decoration:none;font-weight:500;font-size:1rem;border-radius:99px;min-height:44px}
 @media(hover:hover){.barre nav a:hover{background:rgba(255,255,255,.55)}}
+.barre nav a[aria-current]{background:rgba(255,255,255,.72);font-weight:600}
 .barre .btn{min-height:44px;padding:0 22px}
 
 /* accueil : le nom, et deux doigts qui montent entre les mots */
@@ -46,6 +48,7 @@ button{cursor:pointer;touch-action:manipulation}
 .mot,.suite{position:absolute;bottom:max(44px,7svh)}
 .mot{left:var(--marge);width:min(29vw,390px)}
 .mot p{font-size:1.25rem;line-height:1.42;margin-bottom:26px}
+.mot .tel{display:none}
 .suite{left:calc(46% + var(--d)*1.12 + 2.4vw)}
 .suite p{color:#BCC6D4}
 .suite a{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-weight:600}
@@ -72,7 +75,7 @@ button{cursor:pointer;touch-action:manipulation}
 .agir{display:flex;align-items:center;gap:22px;margin-top:30px;flex-wrap:wrap}
 .agir output{font-variant-numeric:tabular-nums;line-height:1.35}
 .agir output b{display:block;font-weight:700}
-.agir output span{color:var(--doux);font-size:.98rem}
+.agir output span{color:var(--doux);font-size:1rem}
 .textures{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:min(330px,100%);margin-top:34px;padding:4px;border:0;border-radius:99px;background:rgba(255,255,255,.42)}
 .textures label{position:relative;z-index:1;display:grid;place-items:center;min-height:44px;font-weight:500;cursor:pointer;border-radius:99px}
 .textures input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
@@ -103,9 +106,9 @@ section{position:relative}
 .prix strong{font:700 clamp(1.7rem,2.6vw,2.3rem)/1 Darker,sans-serif;letter-spacing:-.02em}
 .prix span{color:#BCC6D4;font-variant-numeric:tabular-nums}
 .prix b{font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
-.prix small{grid-column:1/-1;font-size:.98rem;color:#BCC6D4;max-width:38em}
+.prix small{grid-column:1/-1;font-size:1rem;color:#BCC6D4;max-width:38em}
 @media(hover:hover){.prix button:hover{padding-left:16px}.prix button:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}}
-.exemple{margin-top:22px;font-size:.92rem;color:#BCC6D4}
+.exemple{margin-top:22px;font-size:1rem;color:#BCC6D4}
 .nuit :focus-visible{outline-color:#fff}
 
 .nuancier{padding:clamp(90px,11vw,160px) 0 0}
@@ -138,7 +141,7 @@ section{position:relative}
 .venir .btn{margin-top:32px}
 .venir h3{font-size:1.7rem;line-height:1;letter-spacing:-.02em;margin-bottom:16px}
 .venir dl{display:grid;grid-template-columns:1fr auto;gap:8px 20px;font-variant-numeric:tabular-nums}
-footer{background:var(--secondaire);color:#BCC6D4;padding:44px var(--marge) 50px;display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;font-size:.98rem}
+footer{background:var(--secondaire);color:#BCC6D4;padding:44px var(--marge) 50px;display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;font-size:1rem}
 footer p{flex:1 1 340px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 footer :focus-visible{outline-color:#fff}
@@ -176,7 +179,7 @@ dialog{border:0;color:inherit}
 [aria-invalid=true]{border-color:#A3171B!important;box-shadow:0 0 0 1px #A3171B}
 .piege{position:absolute;left:-9999px}
 .rdv form>.btn{width:100%;margin-top:24px}
-.note{font-size:.92rem;color:var(--doux);margin-top:14px}
+.note{font-size:1rem;color:var(--doux);margin-top:14px}
 .merci p{overflow-wrap:anywhere}.merci h2{margin-bottom:20px}.merci p+p{margin-top:14px}.merci .btn{margin-top:28px}
 [hidden]{display:none!important}
 
@@ -194,6 +197,7 @@ dialog{border:0;color:inherit}
   .mot{left:24px;right:24px;width:auto;max-width:430px;bottom:auto;top:calc(98px + var(--em)*1.84 + 14px)}
   .mot p{font-size:1.1rem;margin-bottom:18px}
   .suite{display:none}
+  .mot .tel{display:inline-flex;align-items:center;min-height:52px;margin-left:22px;font-weight:600}
   .doigts{left:50%}
   .doigts i:nth-child(1){height:calc(100svh - 98px - var(--em)*1.84 - 172px)}
   .doigts i:nth-child(2){height:calc(115svh - 98px - var(--em)*1.84 - 232px)}
@@ -229,7 +233,7 @@ dialog{border:0;color:inherit}
   .mot{top:calc(84px + var(--em)*1.84 + 6px);bottom:auto;width:46vw}.mot p{font-size:1rem;margin-bottom:12px}
   .doigts{left:76%}.doigts i:nth-child(1){height:86svh}.doigts i:nth-child(2){height:85svh}
   .volet,.volet:not(:first-of-type){left:24px;right:auto;width:48vw;top:0;bottom:0;height:auto;justify-content:center;padding-top:64px}
-  .volet h1,.volet h2{font-size:2.6rem}.volet>p{font-size:.98rem;margin-top:8px}
+  .volet h1,.volet h2{font-size:2.6rem}.volet>p{font-size:1rem;margin-top:8px}
   .textures,.regle{display:none}.agir{margin-top:12px}
 }
 /* petit téléphone : le bouton reste visible */
@@ -238,3 +242,4 @@ dialog{border:0;color:inherit}
 @media(prefers-reduced-transparency:reduce){.barre,.ligne .prise,.rdv{background:var(--clair);backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 @media(hover:hover){.accueil .btn:hover{background:#fff}}
+.scene canvas.touche{cursor:pointer}

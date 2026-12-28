@@ -150,6 +150,14 @@ ligne.addEventListener('pointermove', ev => {
 });
 const lache = () => { if (prise) { const n = prise.n; prise = null; choisit(n); } };
 ligne.addEventListener('pointerup', lache); ligne.addEventListener('pointercancel', lache);
+// sans glisser : toucher les cheveux à la bonne hauteur
+const surCheveux = ev => etape === 0 && Math.abs(ev.clientX - boite.cx) < boite.l * .56;
+toile.addEventListener('pointermove', ev => toile.classList.toggle('touche', surCheveux(ev)));
+toile.addEventListener('click', ev => {
+  if (!surCheveux(ev)) return;
+  const y = ev.clientY - scene.getBoundingClientRect().top;
+  choisit(TOTAL - (y - boite.y0) / (boite.h * TEXTURES[texture].tasse) * TOTAL);
+});
 ligne.addEventListener('keydown', ev => {
   const pas = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[ev.key];
   if (pas) choisit(cm + pas); else if (ev.key === 'Home') choisit(0); else if (ev.key === 'End') choisit(MAXI); else return;
@@ -257,6 +265,8 @@ const regles = {
 };
 function verifie(id) { const c = $('#' + id), m = regles[id](c.value); $('#e-' + id).textContent = m; c.setAttribute('aria-invalid', !!m); return !m; }
 for (const id in regles) $('#' + id).addEventListener('input', () => { if ($('#' + id).getAttribute('aria-invalid') === 'true') verifie(id); });
+// en quittant un champ rempli, jamais pendant la frappe ni sur un champ vide
+for (const id in regles) $('#' + id).addEventListener('blur', ev => { if (ev.target.value.trim()) verifie(id); });
 form.addEventListener('submit', ev => {
   ev.preventDefault();
   const h = $('[name=heure]:checked');
@@ -270,6 +280,14 @@ form.addEventListener('submit', ev => {
   $('#recap').textContent = `${$('#nom').value.trim()}, ${j} à ${h.value}. ${p.nom}, ${duree(p.min)}, ${p.prix} €.` + (p.coupe && cmRdv ? ` À couper : ${cmRdv} cm, pas plus.` : '');
   form.hidden = true; merci.hidden = false; rdv.scrollTop = 0; merci.focus();
 });
+
+// le menu montre la partie affichée
+const liens = $$('.barre nav a');
+const situe = new IntersectionObserver(l => l.forEach(x => {
+  const a = liens.find(n => n.hash === '#' + x.target.id);
+  if (x.isIntersecting) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+}), { rootMargin: '-45% 0px -54%' });
+liens.forEach(a => situe.observe($(a.hash)));
 
 mesure(); defile(); relance();
 document.fonts?.ready.then(relance);
