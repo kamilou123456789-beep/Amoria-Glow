@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trois ambiances pour le salon</title>
+<meta name="claude:search" content="Trois directions de design au choix pour le site d'un salon de coiffure inventé, Deux Doigts : Défilé (une coupe géante sur un mur de couleur), Nuit (portrait sombre dont la lumière suit l'heure du rendez-vous) et Ticket (barbier rouge et noir où l'on prend un ticket). Un sélecteur en bas passe de l'une à l'autre.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-vue="defile">
+
+<main>
+<article id="defile" style="--mur:#D8C8CB">
+  <header><b>Deux Doigts</b><button class="glass" data-demo>Réserver</button></header>
+  <div class="mots" aria-hidden="true"></div>
+  <div class="corps"></div>
+  <div class="fiche"><h1></h1><p></p><div><button class="plein" data-demo>Réserver ce style</button><span class="prix"></span></div></div>
+  <div class="vignettes glass" role="group" aria-label="Choisir une coupe"></div>
+</article>
+
+<article id="nuit" hidden>
+  <img class="photo" src="images/nuit.webp" width="2400" height="1350" alt="Portrait d’une femme aux longs cheveux châtains, dans la pénombre">
+  <div class="lumiere"></div>
+  <header><b>Deux Doigts</b><button class="glass" data-demo>Réserver</button></header>
+  <div class="texte"><h1>Le soir vous va bien.</h1><p>Coiffeur à Lyon, ouvert jusqu’à 22&nbsp;h. Un seul fauteuil, une seule personne à la fois.</p></div>
+  <div class="heure glass"><label for="h"><span>Votre heure</span><output id="hh">19 h</output></label><input id="h" type="range" min="10" max="21" step="1" value="19"><button class="plein" data-demo>Réserver à 19 h</button></div>
+</article>
+
+<article id="ticket" hidden>
+  <header><b>Deux Doigts</b><span>Barbier, Lyon</span></header>
+  <h1><span>Pas de</span><span>rendez-vous.</span></h1>
+  <img class="homme" src="images/homme.webp" width="1005" height="1500" alt="Profil d’un homme, coupe courte et dégradé, en noir et blanc">
+  <div class="borne"><p>Prenez un ticket d’ici, arrivez quand c’est à vous.</p><button class="prendre">Prendre un ticket</button>
+    <div class="fente"><div class="papier" aria-live="polite"></div></div></div>
+</article>
+</main>
+
+<nav class="choix" aria-label="Choisir l’ambiance"><i></i><button data-v="defile" aria-pressed="true">Défilé</button><button data-v="nuit" aria-pressed="false">Nuit</button><button data-v="ticket" aria-pressed="false">Ticket</button></nav>
+<div class="info" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
