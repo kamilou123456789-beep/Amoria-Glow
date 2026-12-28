@@ -180,6 +180,9 @@ function defile() {
   relance();
 }
 addEventListener('scroll', defile, { passive: true });
+// en descendant, le deuxième doigt rejoint le premier
+const accueil = $('.accueil');
+addEventListener('scroll', () => { if (!calme.matches && scrollY < innerHeight * 1.2) accueil.style.setProperty('--p', borne(scrollY / innerHeight * 1.6, 0, 1).toFixed(3)); }, { passive: true });
 let large = 0;
 addEventListener('resize', () => { if (innerWidth !== large || !petit) { large = innerWidth; mesure(); relance(); } });
 

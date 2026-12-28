@@ -30,6 +30,34 @@ button{cursor:pointer;touch-action:manipulation}
 @media(hover:hover){.barre nav a:hover{background:rgba(255,255,255,.55)}}
 .barre .btn{min-height:44px;padding:0 22px}
 
+/* accueil : le nom, et deux doigts qui montent entre les mots */
+.accueil{position:relative;background:var(--secondaire);color:var(--clair);height:100svh;min-height:600px;overflow:clip;--em:min(13.4vw,31svh);--d:calc(var(--em)*.74)}
+.accueil h1{position:absolute;inset:0;font-size:var(--em);letter-spacing:-.05em;line-height:.8}
+.accueil h1 span:not(.piege){position:absolute;top:40svh;transform:translateY(-50%)}
+.accueil h1 span:nth-child(1){right:calc(54% + var(--d)*1.04 + 2.4vw)}
+.accueil h1 span:nth-child(2){left:calc(46% + var(--d)*1.12 + 1.6vw)}
+.doigts{position:absolute;inset:0;left:46%;right:auto;width:0}
+.accueil .btn{background:var(--clair);color:var(--secondaire)}
+.accueil :focus-visible{outline-color:#fff}
+.doigts i{position:absolute;width:var(--d);bottom:-40px;border-radius:99vw 99vw 0 0;overflow:hidden;background:var(--doux)}
+.doigts i:nth-child(1){right:calc(var(--d)*.04);height:calc(85svh + 40px);transform:translateX(calc(var(--p,0)*var(--d)*.04))}
+.doigts i:nth-child(2){left:calc(var(--d)*.04);bottom:-15svh;height:87svh;background:var(--accent);transform:translateY(calc(var(--p,0)*-13svh)) translateX(calc(var(--p,0)*var(--d)*-.04))}
+.doigts img{display:block;width:100%;height:100%;object-fit:cover}
+.mot,.suite{position:absolute;bottom:max(44px,7svh)}
+.mot{left:var(--marge);width:min(29vw,390px)}
+.mot p{font-size:1.25rem;line-height:1.42;margin-bottom:26px}
+.suite{left:calc(46% + var(--d)*1.12 + 2.4vw)}
+.suite p{color:#BCC6D4}
+.suite a{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-weight:600}
+.suite svg{width:12px}
+@media(prefers-reduced-motion:no-preference){
+  .doigts i{animation:monte 1s var(--sort) backwards}
+  .doigts i:nth-child(2){animation-delay:.12s}
+  .accueil h1 span:not(.piege),.mot,.suite{animation:parait .7s var(--sort) .3s backwards}
+  @keyframes monte{from{transform:translateY(102%)}}
+  @keyframes parait{from{opacity:0;translate:0 24px}}
+}
+
 /* la scène */
 .histoire{position:relative;height:440svh}
 .scene{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden}
@@ -160,6 +188,15 @@ dialog{border:0;color:inherit}
 .page .btn{margin-top:30px}
 
 @media(max-width:900px){
+  .accueil{--em:min(29.5vw,17svh);--d:min(38vw,24svh)}
+  .accueil h1 span:not(.piege){position:static;display:block;transform:none}
+  .accueil h1{inset:98px 20px auto 20px}
+  .mot{left:24px;right:24px;width:auto;max-width:430px;bottom:auto;top:calc(98px + var(--em)*1.84 + 14px)}
+  .mot p{font-size:1.1rem;margin-bottom:18px}
+  .suite{display:none}
+  .doigts{left:50%}
+  .doigts i:nth-child(1){height:calc(100svh - 98px - var(--em)*1.84 - 172px)}
+  .doigts i:nth-child(2){height:calc(115svh - 98px - var(--em)*1.84 - 232px)}
   .barre nav{display:none}.barre{justify-content:space-between}
   .volet{left:24px;right:24px;width:auto;top:auto;bottom:max(20px,env(safe-area-inset-bottom));height:44svh;justify-content:flex-end;padding:0}
   .volet h1,.volet h2{font-size:clamp(2.9rem,13vw,5rem)}
@@ -186,7 +223,11 @@ dialog{border:0;color:inherit}
 }
 /* téléphone couché */
 @media(max-width:1000px) and (max-height:500px){
-  .scene{min-height:0}
+  .scene,.accueil{min-height:0}
+  .accueil{--em:23svh;--d:22svh}
+  .accueil h1{inset:84px auto auto 24px}
+  .mot{top:calc(84px + var(--em)*1.84 + 6px);bottom:auto;width:46vw}.mot p{font-size:1rem;margin-bottom:12px}
+  .doigts{left:76%}.doigts i:nth-child(1){height:86svh}.doigts i:nth-child(2){height:85svh}
   .volet,.volet:not(:first-of-type){left:24px;right:auto;width:48vw;top:0;bottom:0;height:auto;justify-content:center;padding-top:64px}
   .volet h1,.volet h2{font-size:2.6rem}.volet>p{font-size:.98rem;margin-top:8px}
   .textures,.regle{display:none}.agir{margin-top:12px}
@@ -195,3 +236,5 @@ dialog{border:0;color:inherit}
 @media(max-width:900px) and (max-height:720px){.textures{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,::backdrop{transition-duration:.01ms!important;animation:none!important}}
 @media(prefers-reduced-transparency:reduce){.barre,.ligne .prise,.rdv{background:var(--clair);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+@media(hover:hover){.accueil .btn:hover{background:#fff}}

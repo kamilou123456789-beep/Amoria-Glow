@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Deux Doigts, coiffeur à Lyon : la coupe au centimètre près</title>
-<meta name="claude:search" content="Site vitrine de démonstration pour un salon de coiffure. Une chevelure animée remplit l'écran : on tire une ligne pour couper, on voit le prix et la durée, puis on remplit une demande de rendez-vous fictive. Tarifs, teintes, questions et horaires.">
+<meta name="claude:search" content="Site vitrine de démonstration pour un salon de coiffure. Un accueil au nom du salon, avec deux grandes formes de doigts remplies de photos, puis une chevelure animée : on tire une ligne pour couper, on voit le prix et la durée, puis on remplit une demande de rendez-vous fictive. Tarifs, teintes, questions et horaires.">
 <meta name="description" content="Salon de coiffure à Lyon. Choisissez en ligne combien de centimètres on coupe, voyez le prix et la durée, puis réservez votre créneau.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D3DEE6">
@@ -28,7 +28,13 @@
 </div>
 
 <main id="haut">
-<section class="histoire" aria-label="Choisir sa longueur">
+<section class="accueil" aria-label="Accueil">
+  <h1><span>Deux</span> <span>Doigts</span><span class="piege">, coiffeur à Lyon</span></h1>
+  <div class="doigts" aria-hidden="true"><i><img src="images/main.webp" width="700" height="1400" alt="" fetchpriority="high"></i><i><img src="images/table.webp" width="640" height="1328" alt=""></i></div>
+  <div class="mot"><p>Le salon de coiffure à Lyon qui coupe ce que vous avez dit, au centimètre près.</p><button class="btn" data-rdv>Réserver</button></div>
+  <div class="suite"><p>Du mardi au samedi, sur rendez-vous.</p><a href="#longueur">Choisir ma longueur <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v15M1 10l6 6 6-6"/></svg></a></div>
+</section>
+<section class="histoire" id="longueur" aria-label="Choisir sa longueur">
   <div class="scene">
     <img class="repli" src="images/repli.webp" width="1440" height="860" alt="" hidden>
     <canvas id="cheveux" aria-hidden="true"></canvas>
@@ -38,8 +44,8 @@
     </div>
 
     <div class="volet actif">
-      <h1>On coupe ce que vous avez dit.</h1>
-      <p>Salon de coiffure à Lyon. Tirez la ligne jusqu’à la bonne longueur&nbsp;: les centimètres sont notés sur votre rendez-vous.</p>
+      <h2>Combien on enlève&nbsp;?</h2>
+      <p>Tirez la ligne jusqu’à la bonne longueur&nbsp;: les centimètres sont notés sur votre rendez-vous.</p>
       <fieldset class="textures"><legend class="piege">Vos cheveux</legend><i></i>
         <label><input type="radio" name="tx" value="raides">Raides</label>
         <label><input type="radio" name="tx" value="ondules" checked>Ondulés</label>
