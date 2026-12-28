@@ -3,104 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Deux Doigts, coiffeur à Lyon : la coupe au centimètre près</title>
-<meta name="claude:search" content="Site vitrine de démonstration pour un salon de coiffure. Un accueil au nom du salon, avec deux grandes formes de doigts remplies de photos, puis une chevelure animée : on tire une ligne pour couper, on voit le prix et la durée, puis on remplit une demande de rendez-vous fictive. Tarifs, teintes, questions et horaires.">
-<meta name="description" content="Salon de coiffure à Lyon. Choisissez en ligne combien de centimètres on coupe, voyez le prix et la durée, puis réservez votre créneau.">
+<title>Deux Doigts, salon de coiffure à Lyon : coupes, prix et réservation</title>
+<meta name="claude:search" content="Site vitrine de démonstration pour un salon de coiffure inventé, Deux Doigts. Le nom du salon est coupé en deux au défilement et laisse passer quatre coupes géantes (carré, long, flou, blond), puis on choisit où s'arrête la coupe, on lit les tarifs et on remplit une demande de rendez-vous fictive.">
+<meta name="description" content="Salon de coiffure à Lyon. Regardez les coupes, choisissez où l’on s’arrête, voyez le prix et la durée, puis réservez votre créneau.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#D3DEE6">
+<meta name="theme-color" content="#CF3E1C">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Deux Doigts, la coupe au centimètre près">
-<meta property="og:description" content="Choisissez combien on coupe, puis réservez.">
+<meta property="og:title" content="Deux Doigts, coiffeur à Lyon">
+<meta property="og:description" content="Regardez les coupes, choisissez la vôtre, réservez.">
 <!-- À la mise en ligne : adresse complète (https://…/images/apercu.jpg) et og:url -->
 <meta property="og:image" content="images/apercu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="images/icone.png">
-<link rel="preload" href="fonts/titre.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="cheveux.js"></script><script defer src="app.js"></script>
+<script defer src="app.js"></script>
 </head>
 <body>
 <a class="saut" href="#tarifs">Aller aux tarifs</a>
 <div class="barre">
-  <a class="marque" href="#haut"><svg viewBox="0 0 17 24" aria-hidden="true"><rect width="7" height="24" rx="3.5" fill="#151A2C"/><rect x="10" y="5" width="7" height="19" rx="3.5" fill="#1D3BD1"/></svg>Deux Doigts</a>
-  <nav aria-label="Menu"><a href="#tarifs">Tarifs</a><a href="#couleurs">Couleurs</a><a href="#venir">Venir</a></nav>
+  <a class="marque" href="#haut">Deux Doigts</a>
+  <nav aria-label="Menu"><a href="#coupes">Coupes</a><a href="#tarifs">Tarifs</a><a href="#venir">Venir</a></nav>
   <button class="btn" data-rdv>Réserver</button>
 </div>
 
-<main id="haut">
-<section class="accueil" aria-label="Accueil">
-  <h1><span>Deux</span> <span>Doigts</span><span class="piege">, coiffeur à Lyon</span></h1>
-  <div class="doigts" aria-hidden="true"><i><img src="images/main.webp" width="700" height="1400" alt="" fetchpriority="high"></i><i><img src="images/table.webp" width="640" height="1328" alt=""></i></div>
-  <div class="mot"><p>Le salon de coiffure à Lyon qui coupe ce que vous avez dit, au centimètre près.</p><button class="btn" data-rdv>Réserver</button><a class="tel" href="#tarifs">Voir les tarifs</a></div>
-  <div class="suite"><p>Du mardi au samedi, sur rendez-vous.</p><a href="#longueur">Choisir ma longueur <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v15M1 10l6 6 6-6"/></svg></a></div>
-</section>
-<section class="histoire" id="longueur" aria-label="Choisir sa longueur">
+<main>
+<section class="defile" id="haut" aria-label="Accueil et coupes">
   <div class="scene">
-    <img class="repli" src="images/repli.webp" width="1440" height="860" alt="" hidden>
-    <canvas id="cheveux" aria-hidden="true"></canvas>
-    <div class="regle" aria-hidden="true"></div>
-    <div class="ligne" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Centimètres à couper" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0" aria-valuetext="0 centimètre">
-      <div class="prise"><svg viewBox="0 0 16 22" fill="none" stroke="#1D3BD1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l5-5 5 5M3 15l5 5 5-5"/></svg><span>Tirez pour couper</span></div>
-    </div>
+    <div class="mots" aria-hidden="true"></div>
+    <div class="corps"></div>
+    <div class="fiche"><h2></h2><p></p><div><button class="btn" data-coupe>Réserver ce style</button><span class="prix-c"></span></div></div>
+    <div class="vignettes" role="group" aria-label="Choisir une coupe"></div>
+    <div class="feuille f1"><h1><span>Deux</span> <span>Doigts</span><span class="piege">, coiffeur à Lyon</span></h1></div>
+    <div class="feuille f2" aria-hidden="true"><div class="h1"><span>Deux</span> <span>Doigts</span></div></div>
+    <div class="entree"><p>Salon de coiffure à Lyon</p><a href="#coupes">Voir les coupes <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v15M1 10l6 6 6-6"/></svg></a></div>
+  </div>
+  <i class="ancre" id="coupes"></i>
+</section>
 
-    <div class="volet actif">
-      <h2>Combien on enlève&nbsp;?</h2>
-      <p>Tirez la ligne ou touchez les cheveux là où il faut couper&nbsp;: les centimètres sont notés sur votre rendez-vous.</p>
-      <fieldset class="textures"><legend class="piege">Vos cheveux</legend><i></i>
-        <label><input type="radio" name="tx" value="raides">Raides</label>
-        <label><input type="radio" name="tx" value="ondules" checked>Ondulés</label>
-        <label><input type="radio" name="tx" value="boucles">Bouclés</label>
-      </fieldset>
-      <div class="agir"><button class="btn" data-rdv>Réserver</button><output id="bilan"><b>Juste les pointes&nbsp;?</b><span>45 min, 48 €</span></output></div>
-    </div>
-    <div class="volet"><h2>D’abord, on vous montre.</h2><p>Votre coiffeur pose deux doigts sur la mèche, face au miroir. Tout ce qui dépasse partira. Trop&nbsp;? Il descend les doigts.</p></div>
-    <div class="volet"><h2>Une seule mèche.</h2><p>On coupe la première et on s’arrête. Vous la touchez, vous la comparez au reste.</p></div>
-    <div class="volet"><h2>Vous dites oui, on continue.</h2><p>Le reste suit la première mèche. Pas un centimètre de plus sans vous le demander.</p></div>
+<section class="arret" id="longueur">
+  <div class="photo">
+    <img src="images/longueur.webp" width="1100" height="1657" loading="lazy" alt="Portrait d’une femme aux très longs cheveux bruns et lisses">
+    <img class="part" src="images/longueur.webp" width="1100" height="1657" loading="lazy" alt="">
+    <i class="trait"></i>
+  </div>
+  <div class="dit">
+    <h2>On s’arrête où&nbsp;?</h2>
+    <p>Beaucoup de gens sortent de chez le coiffeur avec moins de cheveux que prévu. Ici, vous montrez l’endroit avant de venir. On le vérifie ensemble au miroir, puis on coupe.</p>
+    <fieldset class="ou"><legend class="piege">Où s’arrête la coupe</legend></fieldset>
+    <div class="agir"><button class="btn" data-longueur>Réserver</button><output id="bilan"></output></div>
   </div>
 </section>
 
-<section class="nuit" id="tarifs">
-  <div class="tarifs">
-    <div class="chapo"><h2>Le même prix pour tout le monde.</h2><p>Femme, homme, peu importe. Vous payez le temps passé, et vous le connaissez avant de venir.</p></div>
-    <div><ul class="prix" id="prix"></ul><p class="exemple">Prix d’exemple, à remplacer par ceux du salon.</p></div>
-  </div>
-</section>
-
-<section class="nuancier" id="couleurs">
-  <header><h2>Et la couleur&nbsp;?</h2><p>Touchez une teinte&nbsp;: elle s’applique aussi à la chevelure du haut de page.</p></header>
-  <div class="bandes" id="bandes"></div>
+<section class="tarifs" id="tarifs">
+  <div class="chapo"><h2>Le même prix pour tout le monde.</h2><p>Femme, homme, peu importe. Vous payez le temps passé, et vous le connaissez avant de venir.</p></div>
+  <ul id="prix"></ul>
+  <p class="exemple">Prix d’exemple, à remplacer par ceux du salon.</p>
 </section>
 
 <section class="doutes">
-  <h2>Avant de vous asseoir.</h2>
+  <h2>Avant de vous asseoir</h2>
   <div>
-    <details open><summary>Et si je change d’avis sur place&nbsp;?<svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 1v16M1 9h16"/></svg></summary><p>Rien n’est coupé avant votre accord devant le miroir. Le nombre choisi en ligne sert de point de départ, pas de contrat.</p></details>
-    <details><summary>J’ai les cheveux bouclés, on mesure comment&nbsp;?<svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 1v16M1 9h16"/></svg></summary><p>Sur cheveux secs, boucle au repos. Mouillée, une boucle s’allonge puis remonte en séchant&nbsp;: c’est souvent là que la coupe finit trop courte.</p></details>
-    <details><summary>Le prix peut-il monter une fois au salon&nbsp;?<svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 1v16M1 9h16"/></svg></summary><p>Si vous ajoutez une prestation, on vous donne le nouveau prix avant de commencer. Sinon, il ne bouge pas.</p></details>
-    <details><summary>Je peux annuler&nbsp;?<svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 1v16M1 9h16"/></svg></summary><p>Oui. Règle d’exemple&nbsp;: gratuitement jusqu’à la veille, par téléphone ou par e-mail.</p></details>
+    <details open><summary>Et si je change d’avis sur place&nbsp;?</summary><p>Rien n’est coupé avant votre accord devant le miroir. Le style et la longueur choisis en ligne servent de point de départ, pas de contrat.</p></details>
+    <details><summary>J’ai les cheveux bouclés, on mesure comment&nbsp;?</summary><p>Sur cheveux secs, boucle au repos. Mouillée, une boucle s’allonge puis remonte en séchant&nbsp;: c’est souvent là que la coupe finit trop courte.</p></details>
+    <details><summary>Le prix peut-il monter une fois au salon&nbsp;?</summary><p>Si vous ajoutez une prestation, on vous donne le nouveau prix avant de commencer. Sinon, il ne bouge pas.</p></details>
+    <details><summary>Je peux annuler&nbsp;?</summary><p>Oui. Règle d’exemple&nbsp;: gratuitement jusqu’à la veille, par téléphone ou par e-mail.</p></details>
   </div>
 </section>
 
 <section class="venir" id="venir">
   <img src="images/ciseaux.webp" width="1300" height="1625" loading="lazy" alt="Ciseaux de coiffeur posés sur une table en bois, quelques cheveux coupés encore sur les lames">
   <div>
-    <h2>Venez comme vous êtes.</h2><button class="btn" data-rdv>Réserver</button>
-    <div class="infos">
-      <div><h3>Horaires</h3><dl><dt>Mardi au jeudi</dt><dd>10 h à 19 h</dd><dt>Vendredi</dt><dd>10 h à 20 h</dd><dt>Samedi</dt><dd>9 h à 18 h</dd><dt>Dimanche, lundi</dt><dd>Fermé</dd></dl></div>
-      <div><h3>Adresse</h3><p>Lyon. L’adresse, le téléphone et le plan seront ceux du vrai salon.</p></div>
-    </div>
+    <h2>Venez comme vous êtes.</h2>
+    <dl><dt>Mardi au jeudi</dt><dd>10 h à 19 h</dd><dt>Vendredi</dt><dd>10 h à 20 h</dd><dt>Samedi</dt><dd>9 h à 18 h</dd><dt>Dimanche, lundi</dt><dd>Fermé</dd></dl>
+    <p>À Lyon. L’adresse, le téléphone et le plan seront ceux du vrai salon.</p>
+    <button class="btn" data-rdv>Réserver</button>
   </div>
 </section>
 </main>
 
-<footer><p>Site de démonstration. Deux Doigts est un salon inventé&nbsp;: prix, horaires et règles sont des exemples.</p><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></footer>
+<footer>
+  <p class="geant" aria-hidden="true">Deux Doigts</p>
+  <div><p>Site de démonstration. Deux Doigts est un salon inventé&nbsp;: prix, horaires et règles sont des exemples. Les personnes en photo ne sont pas ses clientes.</p><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div>
+</footer>
 
 <dialog class="rdv" id="rdv" aria-labelledby="t-rdv">
   <div class="poignee"></div>
   <form novalidate>
-    <div class="haut"><h2 id="t-rdv">Votre rendez-vous</h2><button type="button" class="fermer" aria-label="Fermer"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+    <div class="tete"><h2 id="t-rdv">Votre rendez-vous</h2><button type="button" class="fermer" aria-label="Fermer"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+    <div class="style" hidden><img alt=""><p></p><button type="button">Retirer</button></div>
     <fieldset><label class="nom" for="presta">Prestation</label><select id="presta"></select></fieldset>
-    <fieldset id="bloc-cm"><legend>On coupe</legend><div class="cm"><button type="button" data-pas="-1" aria-label="Un centimètre de moins">−</button><output id="cm-rdv" aria-live="polite"></output><button type="button" data-pas="1" aria-label="Un centimètre de plus">+</button></div></fieldset>
+    <fieldset id="bloc-ou"><legend>On s’arrête</legend><div class="puces" id="ou-rdv"></div></fieldset>
     <fieldset><legend>Jour</legend><div class="puces jours" id="jours"></div></fieldset>
     <fieldset><legend>Heure</legend><div class="puces" id="heures"></div><p class="erreur" id="e-heure" role="alert"></p></fieldset>
     <div class="champs">
@@ -108,7 +100,7 @@
       <div><label class="nom" for="mail">E-mail</label><input id="mail" type="email" autocomplete="email" inputmode="email" maxlength="120" aria-describedby="e-mail"><p class="erreur" id="e-mail"></p></div>
     </div>
     <div class="piege" aria-hidden="true"><label>Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label></div>
-    <button class="btn" id="envoi">Réserver</button>
+    <button class="btn">Réserver</button>
     <p class="note">Démonstration&nbsp;: rien n’est envoyé ni enregistré. <a href="confidentialite.html">Confidentialité</a></p>
   </form>
   <div class="merci" hidden tabindex="-1"><h2>Voilà ce que le salon recevrait.</h2><p id="recap"></p><p>C’est une démonstration&nbsp;: aucun rendez-vous n’a été pris et rien n’a été enregistré.</p><button class="btn" type="button" data-fin>Fermer</button></div>
