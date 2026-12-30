@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-600-italic.css';
+@import '@fontsource-variable/hanken-grotesk';
+
+@theme {
+  --color-ivoire: #F5F1E9;
+  --color-noir: #111111;
+  --color-champagne: #C5A572;
+  --color-bronze: #7d5f2e; /* champagne assombri, pour les petits textes sur ivoire */
+  --font-titre: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-texte: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --ease-porte: cubic-bezier(.77, 0, .175, 1);
+  --ease-pose: cubic-bezier(.23, 1, .32, 1);
+}
+/* « md » = écran large ET couché : une tablette debout garde la mise en page du téléphone, comme la scène */
+@custom-variant md (@media (min-width: 700px) and (min-aspect-ratio: 4/5));
+:root { --encre: #111111; --page: #F5F1E9; --trait: rgb(17 17 17 / .16); --verre: rgb(250 247 240 / .62); color-scheme: light; }
+[data-sombre='1'] { --encre: #F5F1E9; --trait: rgb(245 241 233 / .22); --verre: rgb(28 26 24 / .58); }
+@property --encre { syntax: '<color>'; inherits: true; initial-value: #111111; }
+
+html { background: #F5F1E9; -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: #C5A572 transparent; }
+html.lenis, html.lenis body { height: auto; }
+.lenis-stopped { overflow: clip; }
+body { font: 400 17px/1.55 var(--font-texte); color: #111; overflow-x: clip; }
+#site { color: var(--encre); transition: --encre .9s ease; }
+h1, h2, h3, .titre { font-variant-numeric: lining-nums; font-family: var(--font-titre); font-weight: 500; line-height: 1; letter-spacing: -.022em; text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: #C5A572; color: #111; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+button, a, input, textarea, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .4; }
+
+.plein { background: #F5F1E9; color: #111; position: relative; --encre: #111; --trait: rgb(17 17 17 / .16); }
+.nuit { background: #111; color: #F5F1E9; position: relative; --encre: #F5F1E9; --trait: rgb(245 241 233 / .22); }
+.large { width: min(1280px, 100% - 40px); margin-inline: auto; }
+@media (min-width: 900px) { .large { width: min(1280px, 100% - 96px); } }
+
+/* Verre des commandes qui flottent */
+.verre { background: var(--verre); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / .16), 0 10px 34px rgb(17 17 17 / .1); transition: background .9s; }
+[data-sombre='1'] .verre { box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .08), 0 10px 34px rgb(0 0 0 / .4); }
+@media (prefers-reduced-transparency: reduce) { .verre { background: var(--page); backdrop-filter: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 30px; border-radius: 99px; font-weight: 500; white-space: nowrap; position: relative; overflow: hidden; isolation: isolate; transition: color .35s, transform .16s var(--ease-pose); }
+.btn:active { transform: scale(.97); }
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--b, #111); transition: background .9s; }
+.btn::after { content: ''; position: absolute; left: -10%; right: -10%; top: 0; height: 160%; z-index: -1; background: #C5A572; border-radius: 50% 50% 0 0 / 34% 34% 0 0; transform: translateY(102%); transition: transform .55s var(--ease-pose); }
+@media (hover: hover) and (pointer: fine) { .btn:hover::after { transform: none; } .btn:hover { color: #111; } }
+.btn-plein { color: #F5F1E9; } [data-sombre='1'] .btn-plein, .nuit .btn-plein { --b: #F5F1E9; color: #111; }
+[data-sombre] dialog.volet .btn-plein, [data-sombre] .plein .btn-plein { --b: #111; color: #F5F1E9; }
+.btn-champagne { --b: #C5A572; color: #111; } .btn-champagne::after { background: #F5F1E9; }
+.btn-trait { --b: transparent; box-shadow: inset 0 0 0 1px var(--trait); }
+.rond { width: 46px; height: 46px; border-radius: 99px; display: grid; place-items: center; flex: none; transition: transform .16s var(--ease-pose), background .25s; position: relative; }
+.rond:active { transform: scale(.92); }
+@media (hover: hover) and (pointer: fine) { .rond:hover { background: rgb(197 165 114 / .28); } }
+.lien { position: relative; display: inline-block; padding-block: 10px; }
+.lien::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform-origin: right; transform: scaleX(var(--x, 0)); transition: transform .5s var(--ease-pose); }
+.lien.trait { --x: 1; }
+@media (hover: hover) and (pointer: fine) { .lien:hover::after { --x: 1; transform-origin: left; transform: scaleX(1); } .lien.trait:hover::after { transform: scaleX(.35); } }
+.lien[aria-current='page'] { --x: 1; }
+
+/* Texte révélé par masque */
+.masque { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .04em .16em; margin: -.06em -.04em -.16em; }
+.masque > span { display: inline-block; will-change: transform; }
+
+.nomp { font-style: italic; font-weight: 600; letter-spacing: -.03em; }
+/* Le cadre des images reprend l'étiquette : papier crème, filet doré */
+.etiq { position: relative; overflow: hidden; border-radius: 3px; }
+.filet::after { content: ''; position: absolute; inset: 14px; border: 1px solid rgb(214 178 110 / .85); pointer-events: none; z-index: 3; }
+.champ { width: 100%; min-height: 54px; background: transparent; border: 0; border-bottom: 1px solid rgb(17 17 17 / .35); font-size: 17px; padding: 12px 0; border-radius: 0; outline: none; transition: border-color .2s, box-shadow .2s; }
+.champ:focus { border-color: #111; box-shadow: 0 1px 0 #111; } .champ[aria-invalid='true'] { border-color: #9c2b16; box-shadow: 0 1px 0 #9c2b16; }
+.erreur { color: #9c2b16; font-size: 15px; min-height: 24px; padding-top: 4px; }
+
+/* Volets : panier, recherche, menu */
+dialog.volet { position: fixed; inset: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: none; padding: 0; overflow: hidden; color: #111; }
+dialog.volet::backdrop { background: rgb(17 17 17 / .5); opacity: 0; transition: opacity .45s; }
+dialog.volet[data-ouvert='1']::backdrop { opacity: 1; }
+.feuille { position: absolute; background: #F5F1E9; display: flex; flex-direction: column; transition: transform .6s var(--ease-pose), opacity .3s; overscroll-behavior: contain; }
+.f-droite { right: 0; top: 0; bottom: 0; width: min(480px, 100%); transform: translateX(102%); }
+.f-haut { left: 0; right: 0; top: 0; max-height: 100dvh; transform: translateY(-102%); }
+.f-menu { inset: 0; background: #111; color: #F5F1E9; transform: translateY(102%); transition: transform .7s var(--ease-porte); }
+[data-ouvert='1'] .feuille { transform: none; }
+@media (max-width: 640px) { .f-droite { top: auto; height: 90dvh; transform: translateY(102%); border-radius: 26px 26px 0 0; } }
+
+/* Curseur de choix : glisse sous l'option active */
+.choix { display: inline-flex; border-radius: 99px; padding: 4px; position: relative; box-shadow: inset 0 0 0 1px var(--trait); }
+.choix button { min-height: 44px; padding: 0 18px; border-radius: 99px; position: relative; z-index: 1; transition: color .3s; white-space: nowrap; }
+.choix .pion { position: absolute; inset: 0; border-radius: 99px; background: var(--encre); z-index: -1; }
+.choix button[aria-pressed='true'], .choix button[aria-selected='true'] { color: var(--sur, #F5F1E9); } [data-sombre='1'] .choix, .nuit .choix { --sur: #111; }
+
+.glisse { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; } .glisse::-webkit-scrollbar { display: none; }
+.glisse.tenu { cursor: grabbing; scroll-snap-type: none; } .glisse > * { scroll-snap-align: center; flex: none; min-width: 0; } .glisse img { -webkit-user-drag: none; user-select: none; }
+
+.film section { pointer-events: none; } .film :is(a, button, .choix, .panneau, input) { pointer-events: auto; }
+.tourne { touch-action: pan-y; }
+details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
+details { interpolate-size: allow-keywords; } details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .45s var(--ease-pose), opacity .35s, content-visibility .45s allow-discrete; } details[open]::details-content { block-size: auto; opacity: 1; }
+details .plus { transition: transform .45s var(--ease-pose); } details[open] .plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+@media (min-width: 700px) and (min-aspect-ratio: 4/5) { .panneau-photo { flex: var(--f) 1 0 !important; transition: flex-grow .9s var(--ease-pose); } }
+
+/* Le texte posé sur la photo : la couleur du décor monte doucement dessous */
+.voile { isolation: isolate; } .voile .large { position: relative; }
+.voile .large::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -110px -20px -120px; background: linear-gradient(to top, var(--fond) calc(100% - 190px), color-mix(in srgb, var(--fond) 62%, transparent) calc(100% - 92px), transparent); }
+@media (min-width: 700px) and (min-aspect-ratio: 4/5) {
+  .voile .large::before { content: none; } /* en grand écran, le fondu est dessiné avec la scène */
+  .voile.trois { position: relative; } .voile.trois::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 40%; background: linear-gradient(to top, rgb(15 11 8 / .8), transparent); }
+}
+
+/* Recherche : la croix du navigateur fait doublon, le trait doré suffit comme repère */
+#recherche::-webkit-search-cancel-button { display: none; }
+#recherche:focus-visible { outline: none; box-shadow: 0 2px 0 #C5A572; }
+
+/* Téléphone couché : peu de hauteur, on resserre */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) { .nav-large { gap: 14px; padding-left: 8px; font-size: 15px; } .note-ouverture { display: none; } .film .voile:not(.droite) .large p:not(.titre) { max-width: 17em; } }
