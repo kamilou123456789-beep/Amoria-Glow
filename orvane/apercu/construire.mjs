@@ -15,7 +15,7 @@ fs.rmSync(S + '/brut.css');
 for (const f of fs.readdirSync('public/images')) if (f.endsWith('.webp')) fs.copyFileSync('public/images/' + f, `${S}/images/${f}`);
 fs.writeFileSync(S + '/index.html', `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>ORVANE, maison de parfum</title>
-<meta name="claude:search" content="Site de démonstration ORVANE par KAMS Web Digital : maison de parfum fictive, trois flacons photographiés qui prennent vie au défilement (profondeur, lumière, bouchon qui se lève), collection Obsidienne, Solaire, Brume, fiches, panier, favoris et commande de démonstration.">
+<meta name="claude:search" content="Site de démonstration ORVANE par KAMS Web Digital : maison de parfum fictive, trois flacons photographiés qui prennent vie au défilement (profondeur, lumière, bouchon qui se lève), collection Obsidienne, Solaire, Brume, fiches en trois colonnes, comparateur, questionnaire olfactif, coffret découverte, animation du coffret à l’ajout au panier, favoris et commande de démonstration.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="stylesheet" href="app.css"></head>
 <body><div id="racine"><p style="display:grid;place-items:center;height:90vh;font:500 34px 'Cormorant Garamond',serif;letter-spacing:.16em">ORVANE</p></div><script type="module" src="app.js"></script></body></html>`);
 console.log(fs.readdirSync(S).map((f) => f + ' ' + (fs.statSync(S + '/' + f).size >> 10) + ' ko').join('\n'));

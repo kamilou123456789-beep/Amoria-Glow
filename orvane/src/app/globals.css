@@ -116,4 +116,51 @@ details .plus { transition: transform .45s var(--ease-pose); } details[open] .pl
 #recherche:focus-visible { outline: none; box-shadow: 0 2px 0 #C5A572; }
 
 /* Téléphone couché : peu de hauteur, on resserre */
-@media (max-height: 480px) and (min-aspect-ratio: 4/5) { .nav-large { gap: 14px; padding-left: 8px; font-size: 15px; } .note-ouverture { display: none; } .film .voile:not(.droite) .large p:not(.titre) { max-width: 17em; } }
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) { .nav-large { gap: 14px; padding-left: 8px; font-size: 15px; } .petit-paysage { display: none; } .film .voile:not(.droite) .large p:not(.titre) { max-width: 17em; } }
+
+/* Animation signature : le flacon rejoint son coffret */
+.signature { position: fixed; inset: 0; z-index: 80; overflow: hidden; }
+.signature-fond { position: absolute; inset: 0; background: radial-gradient(58vmin 66vmin at 50% 53%, rgb(196 168 122 / .9), rgb(66 52 35 / .93) 50%, rgb(14 12 10 / .95)); }
+.signature img { max-width: none; will-change: transform, opacity; }
+.signature-reflet { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--m1) 0 0 / 100% 100% no-repeat, var(--m2) 0 0 / 100% 100% no-repeat; mask: var(--m1) 0 0 / 100% 100% no-repeat, var(--m2) 0 0 / 100% 100% no-repeat; }
+.signature-reflet.large { inset: 22% -14% auto; aspect-ratio: 1091 / 614; }
+.signature-reflet i { position: absolute; inset: -10% auto -10% 0; width: 46%; transform: translateX(-140%); background: linear-gradient(90deg, transparent, rgb(247 214 150 / .3) 32%, rgb(255 236 196 / .92) 50%, rgb(230 184 104 / .4) 64%, transparent); mix-blend-mode: screen; }
+
+/* Matières détourées : elles flottent un peu */
+@keyframes flotte { 50% { transform: translateY(-7px) rotate(2.2deg); } }
+.flotte { animation: flotte 7s ease-in-out infinite; animation-delay: var(--r, 0s); }
+.ombre { filter: drop-shadow(0 14px 14px rgb(17 17 17 / .28)); }
+.glisse-libre { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .glisse-libre::-webkit-scrollbar { display: none; } .glisse-libre > * { flex: none; scroll-snap-align: center; }
+.balaye { touch-action: pan-y; }
+
+/* Fiche : loupe et matières */
+.film[data-pres='1'] { touch-action: none; cursor: zoom-out; } .film .fiche .large { transition: opacity .45s, visibility .45s; } .film[data-pres='1'] .fiche .large { opacity: 0; visibility: hidden; }
+.film:has(.fiche):not([data-pres='1']) { cursor: zoom-in; } .film .panneau { cursor: auto; }
+.matiere img { transition: transform .8s var(--ease-pose); } .matiere[aria-pressed='true'] img { transform: scale(1.14) rotate(-3deg); }
+.matiere { border-radius: 6px; } .matiere .titre, .matiere > span { transition: color .3s; } .matiere[aria-pressed='true'] .titre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media (hover: hover) and (pointer: fine) { .matiere:hover img { transform: translateX(6px) scale(1.09) rotate(-3deg); } }
+
+/* L'étagère de la collection */
+.etagere { background: linear-gradient(#F5F1E9, #EDE6D9 82%, #E2D8C6 calc(100% - 12px), #CDBFA7 calc(100% - 12px), #B8A88C 100%); }
+.pied { background: radial-gradient(closest-side, rgb(48 34 14 / .5), transparent); }
+@media (max-width: 699px), (max-aspect-ratio: 4/5) { .etagere .glisse { padding-top: 14px; overflow-y: hidden; } }
+.curseur { touch-action: pan-y; }
+
+.derive { left: var(--x); top: var(--y); } @media (max-width: 767px) { .derive { left: var(--mx); top: var(--my); } }
+/* Questionnaire */
+@keyframes onde { 50% { transform: scale(1.05); } } .onde { transform-origin: 100px 100px; animation: onde 3.4s ease-in-out infinite; animation-delay: var(--r, 0s); }
+.eclair { background: radial-gradient(closest-side, rgb(255 244 220 / .98), rgb(230 192 122 / .7) 26%, rgb(197 165 114 / .22) 52%, transparent 72%); pointer-events: none; }
+.balai { overflow: hidden; -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat; }
+.balai i { position: absolute; inset: -10% auto -10% 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 246 226 / .7) 50%, transparent); mix-blend-mode: screen; transform: translateX(-140%); animation: balai 5.5s cubic-bezier(.5, 0, .3, 1) 2.1s infinite; }
+@keyframes balai { 0% { transform: translateX(-160%) skewX(-14deg); } 30%, 100% { transform: translateX(340%) skewX(-14deg); } }
+.reponse:active { transform: scale(.985); } @media (hover: hover) and (pointer: fine) { .reponse.border:hover { background: #C5A572; color: #111; } }
+
+/* Petits écrans : format et prix restent sur une ligne */
+@media (max-width: 389px) { .ligne-prix { flex-wrap: nowrap; } .ligne-prix .choix button { padding-inline: 10px; } }
+/* Téléphone couché : trois colonnes serrées */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  .fiche { padding-top: 84px; padding-bottom: 12px; } .fiche > .large { grid-template-columns: 190px minmax(0, 1fr) 300px; }
+  .fiche .matiere { grid-template-columns: 62px 1fr; gap: 12px; } .fiche .matiere img { height: 66px; } .fiche .matiere > span > span:last-child { display: none; }
+  .fiche .milieu, .fiche .panneau:last-child p { display: none; } .fiche .panneau { grid-column: auto; } .fiche .panneau:last-child { grid-column: 3; padding: 0; } .fiche .ligne-prix { margin: 10px 0; } .fiche .ligne-prix .choix button { padding-inline: 11px; }
+  #mondes .panneau > .choix { margin-bottom: 8px; } #mondes .ligne-prix { margin: 10px 0; }
+}

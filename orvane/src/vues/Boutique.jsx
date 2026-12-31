@@ -1,48 +1,84 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useBoutique, compte } from '../lib/boutique';
-import { PARFUMS, parId, euros } from '../lib/parfums';
-import { image } from '../lib/chemin';
+import { PARFUMS, TRAITS, parId, euros } from '../lib/parfums';
+import { image, calme } from '../lib/chemin';
 import { Titre, Fondu, Lien, Icone, Prix, ChoixFormat, Choix, Ajouter, Favori, useGlisse, useAller } from '../ui/base';
 import { Lignes, Totaux } from '../ui/Volets';
 import { Pied } from '../ui/Cadre';
 import { Glissant } from './Accueil';
+import Coffret from './Coffret';
 
 export const Page = ({ children, className = '' }) => <><div className={'plein min-h-[78svh] pb-28 pt-[clamp(120px,14vw,190px)] ' + className}>{children}</div><Pied /></>;
 
+// Place de chaque matière autour du flacon posé sur l'étagère : gauche, bas, largeur (en % de l'emplacement)
+const AUTOUR = [{ left: '-7%', bottom: '45%', width: '37%' }, { right: '-9%', bottom: '30%', width: '40%' }, { left: '0%', bottom: '-1%', width: '35%' }];
+const grand = () => matchMedia('(min-width: 700px) and (min-aspect-ratio: 4/5)').matches;
+
 export function Collection() {
-  const [n, setN] = useState(1), [format, setFormat] = useState(50), [r, aller] = useGlisse(setN), p = PARFUMS[n];
-  const large = () => matchMedia('(min-width: 700px) and (min-aspect-ratio: 4/5)').matches, choisir = (i) => (large() ? setN((i + 3) % 3) : aller(i));
-  useEffect(() => { const t = setTimeout(() => { const e = r.current; if (e && !large()) e.scrollLeft = e.children[1].offsetLeft + e.children[1].offsetWidth / 2 - e.clientWidth / 2; }, 60); return () => clearTimeout(t); }, []);
+  const [n, setN] = useState(1), [format, setFormat] = useState(50), [r, vers] = useGlisse((i) => !grand() && setN(i)), p = PARFUMS[n];
+  const choisir = (i) => { i = (i + 3) % 3; grand() ? setN(i) : vers(i); };
+  useEffect(() => { const t = setTimeout(() => { const e = r.current; if (e && !grand()) e.scrollLeft = e.children[1].offsetLeft + e.children[1].offsetWidth / 2 - e.clientWidth / 2; }, 60); return () => clearTimeout(t); }, []);
   return (
-    <Page className="!pb-0 !pt-[clamp(100px,9vw,128px)]">
-      <div className="large"><Titre as="h1" className="text-[clamp(44px,6vw,88px)]">Trois lieux où entrer.</Titre></div>
-      <div ref={r} role="group" aria-label="Les trois parfums" className="glisse mt-8 gap-3 px-[11vw] md:!cursor-default md:gap-0 md:!overflow-hidden md:px-0">
-        {PARFUMS.map((q, i) => (
-          <Lien key={q.id} href={`/parfums/${q.id}`} draggable="false" aria-label={`Voir ${q.nom}, ${q.court.toLowerCase()}`} onPointerEnter={(e) => e.pointerType === 'mouse' && large() && setN(i)} onFocus={() => large() && setN(i)}
-            onClick={(e) => { if (i !== n) { e.preventDefault(); choisir(i); } }} className="panneau-photo group relative block h-[min(62svh,560px)] w-[78vw] overflow-hidden md:h-[min(72svh,760px)] md:w-0" style={{ '--f': i === n ? 1.75 : 1 }}>
-            <img src={image(q.id, 'photo')} alt={`Flacon ${q.nom} : ${q.court.toLowerCase()}`} width="768" height="1536" draggable="false" className="h-full w-full object-cover object-[50%_42%] transition-transform duration-[1200ms] ease-pose" style={{ transform: i === n ? 'scale(1)' : 'scale(1.06)' }} />
-          </Lien>))}
+    <Page className="!pb-0 !pt-[clamp(92px,8vw,116px)]">
+      <div className="large flex flex-wrap items-end justify-between gap-x-10 gap-y-1"><Titre as="h1" className="text-[clamp(42px,5.4vw,80px)]">La collection</Titre><Lien href="/parfum-ideal" className="lien trait">Trouver mon parfum</Lien></div>
+      <div data-article={p.id}>
+        {/* L'étagère : le flacon choisi s'avance et ses matières sortent autour de lui */}
+        <div className="etagere relative mt-2 md:mt-0"><div ref={r} role="group" aria-label="Les trois parfums" className="glisse relative z-10 px-[14vw] md:!cursor-default md:!overflow-visible md:px-[max(48px,calc(50vw-600px))]">
+          {PARFUMS.map((q, i) => { const oui = i === n; return (
+            <Lien key={q.id} href={`/parfums/${q.id}`} draggable="false" aria-label={`${q.nom}, ${q.court.toLowerCase()}, ${euros(q.prix[50])} en 50 ml`} onPointerEnter={(e) => e.pointerType === 'mouse' && grand() && setN(i)} onFocus={() => grand() && setN(i)}
+              onClick={(e) => { if (!oui) { e.preventDefault(); choisir(i); } }} className="relative block h-[min(54svh,470px)] w-[72vw] md:h-[min(52svh,560px)] md:w-1/3">
+              <motion.span className="absolute inset-x-0 bottom-0 mx-auto block h-full max-w-[380px] origin-bottom" initial={false} animate={{ scale: oui ? 1 : 0.76 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
+                {[0, 1].map((k) => <motion.img key={k} src={image(q.id, 'n' + k)} alt="" draggable="false" className="ombre absolute max-h-[34%] object-contain" style={AUTOUR[k]} initial={false} animate={oui ? { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 } : { x: k ? '-70%' : '80%', y: 30, scale: 0.45, opacity: 0, rotate: k ? -30 : 30 }} transition={{ duration: 0.95, delay: oui ? 0.08 + k * 0.07 : 0, ease: [0.16, 1, 0.3, 1] }} />)}
+                <span className="pied absolute bottom-[-2%] left-[14%] right-[14%] h-[8%]" />
+                <img data-flacon={oui ? '' : undefined} src={image(q.id, 'seul')} alt="" width="460" height="892" draggable="false" fetchPriority={i === 1 ? 'high' : undefined} className="absolute bottom-[1.5%] left-1/2 h-[88%] w-auto max-w-none -translate-x-1/2" />
+                <motion.img src={image(q.id, 'n2')} alt="" draggable="false" className="ombre absolute max-h-[26%] object-contain" style={AUTOUR[2]} initial={false} animate={oui ? { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 } : { x: '90%', y: 0, scale: 0.4, opacity: 0, rotate: 25 }} transition={{ duration: 0.95, delay: oui ? 0.2 : 0, ease: [0.16, 1, 0.3, 1] }} />
+              </motion.span>
+            </Lien>); })}
+        </div></div>
+        <div className="large grid items-end gap-x-10 gap-y-4 pb-[clamp(48px,6vw,84px)] pt-6 [&>*]:min-w-0 md:grid-cols-[1fr_auto_1fr] md:pt-9">
+          <div className="flex items-end justify-between gap-4"><div><h2 className="text-[clamp(44px,5vw,74px)]"><Glissant cle={p.id} className="titre nomp">{p.nom}</Glissant></h2><Glissant cle={p.id} d={0.05}>{p.court}</Glissant></div></div>
+          <div className="flex items-center gap-1 max-md:justify-between"><div className="flex"><button type="button" className="rond" aria-label="Parfum précédent" onClick={() => choisir(n + 2)}><Icone n="gauche" /></button><button type="button" className="rond" aria-label="Parfum suivant" onClick={() => choisir(n + 1)}><Icone n="droite" /></button></div><Favori id={p.id} /></div>
+          <div className="flex flex-col gap-4 md:items-end"><div className="ligne-prix flex w-full items-center justify-between gap-3 md:w-auto md:gap-5"><ChoixFormat valeur={format} onChange={setFormat} /><Prix valeur={p.prix[format]} className="text-[27px]" /></div><Ajouter id={p.id} format={format} className="btn btn-plein w-full md:w-[320px]" bloc="max-md:!block" /><Lien href={`/parfums/${p.id}`} className="lien trait self-start md:-mt-2 md:self-end">Entrer dans l’univers {p.nom}</Lien></div>
+        </div>
       </div>
-      <div className="large grid items-end gap-x-10 gap-y-6 pb-20 pt-8 md:grid-cols-[1fr_auto_1fr]">
-        <div><h2 className="text-[clamp(44px,5.4vw,80px)]"><Glissant cle={p.id} className="nomp">{p.nom}</Glissant></h2><Glissant cle={p.id} d={0.05}>{p.court}</Glissant></div>
-        <div className="flex items-center gap-1 max-md:justify-between"><div className="flex"><button type="button" className="rond" aria-label="Parfum précédent" onClick={() => choisir((n + 2) % 3)}><Icone n="gauche" /></button><button type="button" className="rond" aria-label="Parfum suivant" onClick={() => choisir((n + 1) % 3)}><Icone n="droite" /></button></div><Favori id={p.id} /></div>
-        <div className="flex flex-col gap-5 md:items-end"><div className="flex w-full items-center justify-between gap-5 md:w-auto"><ChoixFormat valeur={format} onChange={setFormat} /><Prix valeur={p.prix[format]} className="text-[27px]" /></div><Ajouter id={p.id} format={format} className="btn btn-plein w-full md:w-[320px]" /></div>
-      </div>
-      <Trouver />
+      <Comparateur />
+      <Coffret titre="Ou les trois à la fois." />
     </Page>
   );
 }
-function Trouver() {
-  const [v, setV] = useState('obsidienne'), p = parId(v);
+
+/* Comparer : deux photos superposées, un curseur au milieu, et les faits en face à face */
+function Comparateur() {
+  const [d, setD] = useState(['obsidienne', 'solaire']), [x, setX] = useState(50), [format, setFormat] = useState(50), [A, B] = d.map(parId), touche = useRef(false), cadre = useRef();
+  const changer = (k, v) => setD((o) => (o[1 - k] === v ? [o[1], o[0]] : k ? [o[0], v] : [v, o[1]]));
+  // à la première vue, le curseur bouge seul pour montrer qu'il se déplace
+  useEffect(() => {
+    let raf = 0; const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; o.disconnect(); if (calme()) return; const t0 = performance.now(); const f = (t) => { const k = (t - t0) / 2400; if (k >= 1 || touche.current) { if (!touche.current) setX(50); return; } setX(50 + Math.sin(k * Math.PI * 2) * 24 * (1 - k * 0.4)); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }, { threshold: 0.55 });
+    o.observe(cadre.current); return () => { o.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  const O = PARFUMS.map((q) => ({ v: q.id, t: q.nom }));
   return (
-    <section className="nuit py-[clamp(80px,11vw,160px)]"><div className="large grid gap-12 md:grid-cols-[1fr_1fr] md:items-center">
-      <div><Titre className="max-w-[9em] text-[clamp(38px,5vw,72px)]">Vous hésitez ? Partez du moment.</Titre>
-        <div className="mt-9"><Choix label="Moment de la journée" valeur={v} onChange={setV} options={[{ v: 'solaire', t: 'Matin' }, { v: 'brume', t: 'Journée' }, { v: 'obsidienne', t: 'Soir' }]} /></div>
-        <p className="titre mt-10 text-[clamp(28px,3vw,42px)]"><Glissant cle={v} className="nomp">{p.nom}</Glissant></p><p className="mt-2 min-h-[4.7em] max-w-[27em]">{p.texte}</p><Lien href={`/parfums/${v}`} className="btn btn-champagne mt-6">Découvrir {p.nom}</Lien></div>
-      <div className="etiq relative mx-auto aspect-[3/4] w-[min(430px,80vw)]">{PARFUMS.map((q) => <motion.img key={q.id} src={image(q.id, 'photo')} alt={q.id === v ? `${q.nom} et ses matières` : ''} loading="lazy" width="900" height="1200" className="absolute inset-0 h-full w-full object-cover" initial={false} animate={{ clipPath: q.id === v ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)', scale: q.id === v ? 1 : 1.12, zIndex: q.id === v ? 2 : 1 }} transition={{ duration: 0.95, ease: [0.77, 0, 0.175, 1], zIndex: { duration: 0 } }} />)}</div>
-    </div></section>
+    <section id="comparer" className="nuit py-[clamp(60px,8vw,120px)]"><div className="large">
+      <Titre className="text-[clamp(38px,5vw,72px)]">Côte à côte.</Titre>
+      <div className="mt-7 grid gap-8 md:mt-10 md:grid-cols-[1fr_1.12fr] md:gap-16">
+        <div ref={cadre} className="etiq relative aspect-[4/5] w-full select-none md:aspect-auto md:min-h-[620px]" style={{ '--c': x + '%' }}>
+          {[B, A].map((q, k) => <div key={k} className="absolute inset-0" style={k ? { clipPath: 'inset(0 calc(100% - var(--c)) 0 0)' } : undefined}><AnimatePresence initial={false}><motion.img key={q.id} src={image(q.id, 'photo')} alt={`Flacon ${q.nom}`} loading="lazy" decoding="async" width="1024" height="2048" initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} className="absolute inset-0 h-full w-full object-cover object-[50%_43%]" /></AnimatePresence></div>)}
+          <div aria-hidden="true" className="absolute inset-y-0 w-px bg-champagne" style={{ left: 'var(--c)' }}><span className="absolute left-1/2 top-1/2 grid h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ivoire text-noir shadow-[0_8px_24px_rgb(0_0_0/.35)]"><Icone n="balance" /></span></div>
+          <input type="range" min="0" max="100" step="1" value={Math.round(x)} aria-label={`Comparer ${A.nom} et ${B.nom}`} onPointerDown={() => { touche.current = true; }} onKeyDown={() => { touche.current = true; }} onChange={(e) => { touche.current = true; setX(+e.target.value); }} className="curseur absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
+        </div>
+        <div className="self-center">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">{[0, 1].map((k) => <Choix key={k} label={k ? 'Parfum de droite' : 'Parfum de gauche'} valeur={d[k]} onChange={(v) => changer(k, v)} options={O} className="!flex text-[15px] [&_button]:flex-1 [&_button]:!px-1" />)}</div>
+          <div className="mt-7 grid grid-cols-2 gap-x-5 border-b border-ivoire/20 pb-5">{[A, B].map((q, k) => <div key={k}><p className="titre flex items-center gap-3 text-[clamp(27px,2.8vw,40px)]"><span aria-hidden="true" className={'h-3 w-3 flex-none rounded-full ' + (k ? 'border-2 border-ivoire' : 'bg-champagne')} /><Glissant cle={q.id} className="titre nomp">{q.nom}</Glissant></p><Glissant cle={q.id} d={0.04} className="text-[15px]">{`${q.famille}. ${q.instant}.`}</Glissant></div>)}</div>
+          {TRAITS.map(([g, dr], i) => (
+            <div key={g} className="flex items-center gap-4 border-b border-ivoire/20 py-[15px]"><span className="w-[74px] flex-none text-[15px]">{g}</span><div className="relative h-px flex-1 bg-ivoire/35">{[B, A].map((q, k) => <motion.span key={k} className={'absolute top-1/2 -ml-[8px] -mt-[8px] h-4 w-4 rounded-full ' + (k ? 'bg-champagne' : 'border-2 border-ivoire bg-noir')} initial={false} animate={{ left: `${q.traits[i] * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />)}</div><span className="w-[66px] flex-none text-right text-[15px]">{dr}</span></div>))}
+          <div className="grid grid-cols-3 gap-2 border-b border-ivoire/20 py-4">{[0, 1, 2].map((i) => <div key={i} className="text-center"><p className="text-[15px] text-ivoire/75">{A.notes[i].rang}</p><div className="mt-1 grid grid-cols-2 items-center gap-1">{[A, B].map((q, k) => <AnimatePresence key={k} mode="popLayout" initial={false}><motion.img key={q.id} src={image(q.id, 'n' + i)} alt="" loading="lazy" className="h-[52px] w-full object-contain md:h-[64px]" initial={{ opacity: 0, scale: 0.6, rotate: -16 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.5, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }} /></AnimatePresence>)}</div><p className="mt-1 text-[15px] leading-tight">{A.notes[i].nom}<span className="text-ivoire/60"> / </span>{B.notes[i].nom}</p></div>)}</div>
+          <div className="mt-5 flex justify-center md:justify-start"><ChoixFormat valeur={format} onChange={setFormat} /></div>
+          <div className="mt-5 grid grid-cols-2 gap-5">{[A, B].map((q, k) => <div key={k} data-article={q.id}><Prix valeur={q.prix[format]} className="text-[26px]" /><Ajouter id={q.id} format={format} className={'btn mt-3 w-full !px-3 ' + (k ? 'btn-trait' : 'btn-champagne')} bloc="!block w-full">Ajouter</Ajouter><Lien href={`/parfums/${q.id}`} className="lien trait mt-2 text-[15px]">Voir {q.nom}</Lien></div>)}</div>
+        </div>
+      </div></div>
+    </section>
   );
 }
 
@@ -51,7 +87,7 @@ export function Favoris() {
   return (
     <Page><div className="large"><Titre as="h1" className="text-[clamp(42px,6.4vw,92px)]">Vos favoris</Titre>
       {favoris.length ? <><div className="mt-8"><ChoixFormat valeur={format} onChange={setFormat} /></div><ul className="mt-8 border-t border-noir/15">{favoris.map((id) => { const p = parId(id); return (
-        <li key={id} className="grid grid-cols-[96px_1fr] items-center gap-x-6 gap-y-4 border-b border-noir/15 py-6 md:grid-cols-[130px_1fr_auto_auto]"><Lien href={`/parfums/${id}`} aria-label={`Voir ${p.nom}`} className="etiq aspect-[3/4]"><img src={image(id)} alt="" className="h-full w-full object-cover" /></Lien><div className="flex items-start justify-between"><div><h2 className="nomp text-[clamp(30px,3.6vw,52px)]">{p.nom}</h2><p className="text-noir/70">{p.court}</p><p className="mt-1"><Prix valeur={p.prix[format]} /></p></div></div><div className="flex items-center gap-2 max-md:col-span-2"><Ajouter id={id} format={format} className="btn btn-plein max-md:flex-1" /><Favori id={id} /></div></li>); })}</ul></>
+        <li key={id} data-article={id} className="grid grid-cols-[96px_1fr] items-center gap-x-6 gap-y-4 border-b border-noir/15 py-6 md:grid-cols-[130px_1fr_auto_auto]"><Lien href={`/parfums/${id}`} aria-label={`Voir ${p.nom}`} className="etiq aspect-[3/4]"><img data-flacon src={image(id)} alt="" className="h-full w-full object-cover" /></Lien><div className="flex items-start justify-between"><div><h2 className="titre nomp text-[clamp(30px,3.6vw,52px)]">{p.nom}</h2><p className="text-noir/70">{p.court}</p><p className="mt-1"><Prix valeur={p.prix[format]} /></p></div></div><div className="flex items-center gap-2 max-md:col-span-2"><Ajouter id={id} format={format} className="btn btn-plein max-md:w-full" bloc="max-md:flex-1" /><Favori id={id} /></div></li>); })}</ul></>
         : <Fondu className="mt-8"><p className="max-w-[30em]">Touchez le cœur d’un parfum pour le retrouver ici. La liste reste sur cet appareil.</p><Lien href="/collection" className="btn btn-plein mt-8">Voir la collection</Lien></Fondu>}
     </div></Page>
   );
@@ -101,7 +137,7 @@ export function Confirmation() {
     <Page><div className="large grid gap-14 md:grid-cols-[1fr_1fr] md:items-center md:gap-24">
       <div><Titre as="h1" className="text-[clamp(42px,6.4vw,92px)]">{`Merci, ${c.client.nom.split(' ')[0]}.`}</Titre><Fondu delai={0.3}><p className="mt-6 max-w-[28em] text-[19px]">Votre commande <strong className="font-semibold">{c.numero}</strong> est enregistrée dans cette démonstration. Rien n’a été débité, et aucun colis ne partira vers {c.client.ville}.</p>
         <div className="mt-8"><Lignes lignes={c.lignes} fige /></div><p className="titre flex justify-between pt-5 text-[26px]"><span>Total</span><span>{euros(c.total)}</span></p><Lien href="/" className="btn btn-plein mt-9">Revenir à l’accueil</Lien></Fondu></div>
-      <motion.div className="etiq mx-auto aspect-[3/4] w-[min(460px,84vw)]" initial={{ clipPath: 'inset(100% 0% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }} transition={{ duration: 1.3, ease: [0.77, 0, 0.175, 1], delay: 0.35 }}><img src={image(c.lignes[0].id, 'photo')} alt="" className="h-full w-full object-cover" /></motion.div>
+      <motion.div className="etiq mx-auto aspect-[3/4] w-[min(460px,84vw)]" initial={{ clipPath: 'inset(100% 0% 0% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }} transition={{ duration: 1.3, ease: [0.77, 0, 0.175, 1], delay: 0.35 }}><img src={image(c.lignes[0].id === 'coffret' ? 'solaire' : c.lignes[0].id, 'photo')} alt="" className="h-full w-full object-cover" /></motion.div>
     </div></Page>
   );
 }

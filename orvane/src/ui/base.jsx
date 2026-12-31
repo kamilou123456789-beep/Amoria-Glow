@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState, createContext, useContext, useId } from 'react';
 import Link from 'next/link';
 import { motion, useMotionValue, useSpring, useInView, LayoutGroup } from 'motion/react';
-import gsap from 'gsap';
 import logo from '../lib/logo.json';
-import { MARQUE, FORMATS, parId } from '../lib/parfums';
+import { MARQUE, FORMATS, article } from '../lib/parfums';
 import { useBoutique } from '../lib/boutique';
-import { calme, image } from '../lib/chemin';
+import { calme } from '../lib/chemin';
+import { volPanier, preparer } from './signature';
 
 export const Navigation = createContext({ aller: () => {} });
 export const useAller = () => useContext(Navigation).aller;
@@ -35,7 +35,7 @@ const TRACES = {
   sac: <><path d="M5.500 9.500h13V20.500h-13z" /><path d="M8.500 9.500V8a3.500 3.500 0 0 1 7 0v1.500" /></>,
   croix: <path d="m5 5 14 14M19 5 5 19" />, menu: <path d="M3 8.500h18M3 15.500h18" />,
   gauche: <path d="M20 12H4m6-6-6 6 6 6" />, droite: <path d="M4 12h16m-6-6 6 6-6 6" />,
-  plus: <path d="M12 5v14M5 12h14" />, moins: <path d="M5 12h14" />, bas: <path d="M12 4v16m-6-6 6 6 6-6" />,
+  plus: <path d="M12 5v14M5 12h14" />, moins: <path d="M5 12h14" />, bas: <path d="M12 4v16m-6-6 6 6 6-6" />, zoom: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M10.500 7.800v5.400M7.800 10.500h5.400" /></>, balance: <path d="M4 7h12m0 0-3-3m3 3-3 3M20 17H8m0 0 3-3m-3 3 3 3" />,
 };
 export const Icone = ({ n, plein, t = 22 }) => <svg width={t} height={t} viewBox="0 0 24 24" fill={plein ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{TRACES[n]}</svg>;
 
@@ -85,28 +85,13 @@ export const ChoixFormat = (p) => <Choix label="Format" options={FORMATS.map((f)
 
 export function Favori({ id, className = '' }) {
   const oui = useBoutique((s) => s.favoris.includes(id)), favori = useBoutique((s) => s.favori);
-  return <button type="button" className={'rond ' + className} aria-pressed={oui} aria-label={`${oui ? 'Retirer' : 'Ajouter'} ${parId(id).nom} ${oui ? 'des' : 'aux'} favoris`} onClick={() => favori(id)}><motion.span key={String(oui)} initial={{ scale: oui ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14 }} className={oui ? 'text-champagne' : ''}><Icone n="coeur" plein={oui} /></motion.span></button>;
+  return <button type="button" className={'rond ' + className} aria-pressed={oui} aria-label={`${oui ? 'Retirer' : 'Ajouter'} ${article(id).nom} ${oui ? 'des' : 'aux'} favoris`} onClick={() => favori(id)}><motion.span key={String(oui)} initial={{ scale: oui ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14 }} className={oui ? 'text-champagne' : ''}><Icone n="coeur" plein={oui} /></motion.span></button>;
 }
 
-/* Le flacon quitte la page et rejoint le panier, puis le volet s'ouvre */
-export function volPanier(depart, id, format) {
-  const s = useBoutique.getState(), but = document.querySelector('[data-sac]');
-  const fin = () => { s.ajouter(id, format); s.ouvrir('panier'); };
-  if (!but || calme()) return fin();
-  const a = depart.getBoundingClientRect(), b = but.getBoundingClientRect(), l = Math.min(150, innerWidth * 0.32), h = l * 1.32;
-  const el = document.createElement('div');
-  el.className = 'etiq'; el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = `position:fixed;z-index:80;left:0;top:0;width:${l}px;height:${h}px;pointer-events:none;background:#eee url(${image(id)}) center/cover;box-shadow:0 20px 50px rgb(17 17 17/.25)`;
-  document.body.append(el);
-  const x0 = a.left + a.width / 2 - l / 2, y0 = Math.max(80, a.top + a.height / 2 - h * 0.8), x1 = b.left + b.width / 2 - l / 2, y1 = b.top + b.height / 2 - h / 2;
-  gsap.timeline({ onComplete: () => { el.remove(); gsap.fromTo(but, { scale: 1.25 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'scale' }); fin(); } })
-    .fromTo(el, { x: x0, y: y0 + 30, scale: 0.7, opacity: 0 }, { y: y0, scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out' })
-    .to(el, { x: x1, duration: 0.7, ease: 'power2.in' }, 0.42).to(el, { y: y1, duration: 0.7, ease: 'power3.inOut' }, 0.42).to(el, { scale: 0.12, duration: 0.7, ease: 'power2.in' }, 0.42).to(el, { opacity: 0, duration: 0.12 }, 1.02);
-}
-export function Ajouter({ id, format, className = 'btn btn-plein', children }) {
+export function Ajouter({ id, format, className = 'btn btn-plein', bloc = '', children }) {
   const [occ, setOcc] = useState(false), t = useRef();
-  useEffect(() => () => clearTimeout(t.current), []);
-  return <button type="button" className={className} aria-busy={occ} onClick={(e) => { if (occ) return; setOcc(true); t.current = setTimeout(() => setOcc(false), 1300); volPanier(e.currentTarget, id, format); }}>{children || 'Ajouter au panier'}</button>;
+  useEffect(() => { const p = setTimeout(preparer, 2500); return () => { clearTimeout(t.current); clearTimeout(p); }; }, []);
+  return <Aimant force={0.12} className={bloc}><button type="button" className={className} aria-busy={occ} onClick={(e) => { if (occ) return; setOcc(true); t.current = setTimeout(() => setOcc(false), 1500); volPanier(e.currentTarget, id, format); }}>{children || 'Ajouter au panier'}</button></Aimant>;
 }
 
 /* Rangée à glisser : au doigt, à la souris, au clavier. L'élément du milieu est le plus grand. */
@@ -124,4 +109,10 @@ export function useGlisse(onIndice) {
     return () => { cancelAnimationFrame(raf); el.removeEventListener('scroll', sc); el.removeEventListener('pointerdown', dn); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('resize', sc); };
   }, []);
   return [r, aller];
+}
+
+/* Interrupteur : couper ou remettre l'animation du coffret */
+export function Reglage({ className = '' }) {
+  const oui = useBoutique((s) => s.signature);
+  return <button type="button" role="switch" aria-checked={oui} className={'inline-flex min-h-[44px] items-center gap-3 text-[15px] ' + className} onClick={() => useBoutique.setState({ signature: !oui })}><span className="relative h-[24px] w-[42px] flex-none rounded-full transition-colors duration-300" style={{ background: oui ? '#C5A572' : 'color-mix(in srgb, currentColor 28%, transparent)' }}><span className="absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-ivoire transition-transform duration-300 ease-pose" style={{ transform: oui ? 'translateX(18px)' : 'none' }} /></span>Animation du coffret</button>;
 }

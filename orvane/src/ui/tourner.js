@@ -5,7 +5,7 @@ export function useTourner(ref) {
   useEffect(() => {
     const el = ref.current; if (!el) return;
     let x = null, y = 0, t = 0, sens = 0, id;
-    const dn = (e) => { if (e.target.closest('button,a,input,.panneau')) return; x = e.clientX; y = e.clientY; t = e.timeStamp; sens = 0; id = e.pointerId; };
+    const dn = (e) => { if (scene.zoom > 0.5 || e.target.closest('button,a,input,.panneau,[data-balaye]')) return; x = e.clientX; y = e.clientY; t = e.timeStamp; sens = 0; id = e.pointerId; };
     const mv = (e) => {
       if (x === null || e.pointerId !== id) return;
       const dx = e.clientX - x, dy = e.clientY - y;

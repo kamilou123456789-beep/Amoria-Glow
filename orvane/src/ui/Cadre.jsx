@@ -10,7 +10,7 @@ import { useBoutique, compte } from '../lib/boutique';
 import { scene } from '../lib/scene';
 import { parId, MARQUE } from '../lib/parfums';
 import { image, calme } from '../lib/chemin';
-import { Navigation, Lien, Logo, Signe, Icone } from './base';
+import { Navigation, Lien, Logo, Signe, Icone, Reglage } from './base';
 import Volets from './Volets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -42,7 +42,7 @@ function Monde({ ch }) {
 function Entete({ ch, sombre }) {
   const n = useBoutique((s) => compte(s.panier).articles), ouvrir = useBoutique((s) => s.ouvrir), tournage = useBoutique((s) => s.tournage), [cache, setCache] = useState(false);
   useEffect(() => { let y = scrollY; const f = () => { const d = scrollY - y; if (Math.abs(d) > 8) { setCache(d > 0 && scrollY > innerHeight * 0.7); y = scrollY; } }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  const L = [['Collection', '/collection'], ['Maison', '/maison'], ['Questions', '/faq'], ['Contact', '/contact']];
+  const L = [['Collection', '/collection'], ['Trouver mon parfum', '/parfum-ideal'], ['Maison', '/maison']];
   return (
     <header data-sombre={sombre ? 1 : 0} onFocus={() => setCache(false)} className="fixed inset-x-0 top-0 z-40 px-3 pt-[max(12px,env(safe-area-inset-top))] transition-transform duration-700 ease-pose" style={{ transform: tournage || cache ? 'translateY(-150%)' : 'none', color: 'var(--encre)' }}>
       <div className="verre mx-auto grid h-[60px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center rounded-full px-2">
@@ -63,8 +63,8 @@ function Entete({ ch, sombre }) {
 }
 
 export default function Cadre({ children }) {
-  const ch = usePathname(), router = useRouter(), rideau = useRef(), porte = useRef(), attente = useRef(null), tournage = useBoutique((s) => s.tournage);
-  const parfum = useBoutique((s) => s.parfum), sombre = a3d(ch) && parId(parfum).sombre;
+  const ch = usePathname(), router = useRouter(), rideau = useRef(), attente = useRef(null), tournage = useBoutique((s) => s.tournage);
+  const parfum = useBoutique((s) => s.parfum), quiz = useBoutique((s) => s.quiz), sombre = /parfum-ideal/.test(ch) ? quiz.length < 4 || parId(parfum).sombre : a3d(ch) && parId(parfum).sombre;
 
   useEffect(() => {
     useBoutique.persist.rehydrate();
@@ -74,25 +74,30 @@ export default function Cadre({ children }) {
     return () => { gsap.ticker.remove(f); l.destroy(); window.__lenis = null; };
   }, []);
 
-  // Transition : le noir monte avec le signe de la maison, puis l'étiquette s'agrandit et découvre la page
+  // Transition : une vague noire monte en emportant la page, puis continue sa course et découvre la suivante
+  const vague = (y, creux, haut) => { const d = haut ? `M0 0V${y}Q50 ${y + creux} 100 ${y}V0Z` : `M0 100V${y}Q50 ${y - creux} 100 ${y}V100Z`; rideau.current.firstElementChild.querySelectorAll('path').forEach((p) => p.setAttribute('d', d)); };
   const aller = useCallback((href) => {
     const but = href.replace(/\/$/, '') || '/', ici = ch.replace(/\/$/, '') || '/';
     if (but === ici) { useBoutique.getState().fermer(); window.__lenis ? window.__lenis.scrollTo(0) : scrollTo(0, 0); return; }
     if (attente.current) return;
     const direct = calme() || (but.startsWith('/parfums/') && ici.startsWith('/parfums/'));
-    attente.current = direct ? 'direct' : 'rideau';
+    attente.current = direct ? 'direct' : 'vague';
     if (direct) { if (!calme()) window.__lenis?.scrollTo(0, { duration: 0.8 }); return router.push(href, { scroll: calme() }); }
-    gsap.timeline().set(rideau.current, { visibility: 'visible' }).fromTo(rideau.current.children[0], { yPercent: 100 }, { yPercent: 0, duration: 0.62, ease: 'power3.inOut' }).fromTo(rideau.current.children[1], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, 0.38).add(() => router.push(href));
+    const o = { y: 100, c: 0 }, m = document.querySelector('main'), signe = rideau.current.querySelector('[data-signe]');
+    gsap.timeline({ onUpdate: () => vague(o.y, o.c) }).set(rideau.current, { visibility: 'visible' })
+      .to(o, { y: 0, duration: 0.62, ease: 'power3.inOut' }, 0).to(o, { c: 26, duration: 0.3, ease: 'power1.out' }, 0).to(o, { c: 0, duration: 0.32, ease: 'power1.in' }, 0.3)
+      .to(m, { y: -innerHeight * 0.09, duration: 0.62, ease: 'power3.inOut' }, 0).fromTo(signe, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3 }, 0.34).add(() => router.push(href));
   }, [ch, router]);
   useEffect(() => {
-    const mode = attente.current; attente.current = null;
-    document.querySelector('main')?.focus({ preventScroll: true });
-    if (mode !== 'rideau') { const t = setTimeout(() => ScrollTrigger.refresh(), 900); return () => clearTimeout(t); }
+    const mode = attente.current; attente.current = null; const m = document.querySelector('main');
+    m?.focus({ preventScroll: true });
+    if (mode !== 'vague') { gsap.set(m, { clearProps: 'transform' }); const t = setTimeout(() => ScrollTrigger.refresh(), 900); return () => clearTimeout(t); }
+    gsap.killTweensOf(m); gsap.set(m, { clearProps: 'transform' });
     window.__lenis?.start(); window.__lenis?.resize(); window.__lenis?.scrollTo(0, { immediate: true, force: true }); scrollTo(0, 0); ScrollTrigger.refresh();
-    const [noir, mot] = rideau.current.children, R = Math.hypot(innerWidth, innerHeight) / 90;
-    gsap.timeline({ delay: 0.12, onComplete: () => gsap.set(rideau.current, { visibility: 'hidden' }) })
-      .set(porte.current, { visibility: 'visible', scale: 1 }).set(noir, { yPercent: 100 }, 0.02)
-      .to(mot, { opacity: 0, duration: 0.2 }, 0).to(porte.current, { scale: R * 1.6, duration: 0.95, ease: 'power3.in' }, 0.02).set(porte.current, { visibility: 'hidden' });
+    const o = { y: 100, c: 0 }; vague(100, 0, true);
+    gsap.timeline({ delay: 0.14, onUpdate: () => vague(o.y, o.c, true), onComplete: () => gsap.set(rideau.current, { visibility: 'hidden' }) })
+      .to(rideau.current.querySelector('[data-signe]'), { opacity: 0, y: -40, duration: 0.3 }, 0).to(o, { y: 0, duration: 0.8, ease: 'power3.inOut' }, 0.04).to(o, { c: 24, duration: 0.4, ease: 'power1.out' }, 0.04).to(o, { c: 0, duration: 0.36, ease: 'power1.in' }, 0.46)
+      .fromTo(m, { y: innerHeight * 0.1 }, { y: 0, duration: 0.85, ease: 'power3.out', clearProps: 'transform' }, 0.2);
   }, [ch]);
 
   const nav = useMemo(() => ({ aller }), [aller]);
@@ -105,9 +110,8 @@ export default function Cadre({ children }) {
         <main id="contenu" tabIndex={-1} className="relative z-10 outline-none">{children}</main>
         <Volets />
         <div ref={rideau} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70]" style={{ visibility: 'hidden' }}>
-          <div className="absolute -inset-x-[12vw] -top-[14vh] bottom-0 bg-noir" />
-          <Signe className="absolute left-1/2 top-1/2 h-[100px] -translate-x-1/2 -translate-y-1/2 text-champagne opacity-0" />
-          <div ref={porte} className="absolute left-1/2 top-1/2 -ml-[45px] -mt-[50px] h-[100px] w-[90px]" style={{ visibility: 'hidden', overflow: 'visible', boxShadow: '0 0 0 400vmax #111' }} />
+          <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#111" /><path fill="none" stroke="#C5A572" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>
+          <span data-signe className="absolute left-1/2 top-1/2 -ml-[45px] -mt-[50px] opacity-0"><Signe className="h-[100px] text-champagne" /></span>
         </div>
       </div>
     </Navigation.Provider>
@@ -117,13 +121,13 @@ export default function Cadre({ children }) {
 export function Pied() {
   const allege = useBoutique((s) => s.allege);
   return (
-    <footer className="nuit z-10 overflow-hidden pt-20">
+    <footer className="nuit z-10 overflow-hidden pt-16">
       <div className="large grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <p className="titre max-w-[11em] text-[clamp(28px,3.4vw,42px)]">L’invisible laisse une empreinte.</p>
-        <nav aria-label="Boutique" className="flex flex-col items-start"><Lien className="lien" href="/collection">Collection</Lien><Lien className="lien" href="/maison">La maison</Lien><Lien className="lien" href="/faq">Questions fréquentes</Lien><Lien className="lien" href="/contact">Nous écrire</Lien></nav>
-        <nav aria-label="Informations" className="flex flex-col items-start"><Lien className="lien" href="/mentions-legales">Mentions légales</Lien><Lien className="lien" href="/confidentialite">Confidentialité</Lien><Lien className="lien" href="/cgv">Conditions de vente</Lien><button type="button" className="lien" aria-pressed={allege} onClick={() => useBoutique.setState({ allege: !allege })}>{allege ? 'Animation complète' : 'Alléger l’animation'}</button></nav>
+        <nav aria-label="Boutique" className="flex flex-col items-start"><Lien className="lien" href="/collection">Collection</Lien><Lien className="lien" href="/coffret">Coffret découverte</Lien><Lien className="lien" href="/parfum-ideal">Trouver mon parfum</Lien><Lien className="lien" href="/maison">La maison</Lien><Lien className="lien" href="/faq">Questions fréquentes</Lien><Lien className="lien" href="/contact">Nous écrire</Lien></nav>
+        <nav aria-label="Informations" className="flex flex-col items-start"><Lien className="lien" href="/mentions-legales">Mentions légales</Lien><Lien className="lien" href="/confidentialite">Confidentialité</Lien><Lien className="lien" href="/cgv">Conditions de vente</Lien><button type="button" className="lien" aria-pressed={allege} onClick={() => useBoutique.setState({ allege: !allege })}>{allege ? 'Animation complète' : 'Alléger l’animation'}</button><Reglage /></nav>
       </div>
-      <div className="large mt-16 flex flex-wrap justify-between gap-x-10 gap-y-2 text-[15px] text-ivoire/75"><p>Marque fictive, site de démonstration. Rien n’est vendu ici.</p><p>Site créé par <strong className="font-semibold text-champagne">KAMS Web Digital</strong></p></div>
+      <div className="large mt-12 flex flex-wrap justify-between gap-x-10 gap-y-2 text-[15px] text-ivoire/75"><p>Marque fictive, site de démonstration. Rien n’est vendu ici.</p><p>Site créé par <strong className="font-semibold text-champagne">KAMS Web Digital</strong></p></div>
       <Logo className="mt-10 block w-full translate-y-[6%] px-4 text-champagne" aria-hidden="true" />
     </footer>
   );

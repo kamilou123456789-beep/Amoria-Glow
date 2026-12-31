@@ -23,13 +23,18 @@ export const DECOR = {
     vec3 c=lit(u,l);
     float t=uT; vec2 q=vec2(u.x,u.y*2.); vec2 b=mat2(.8,-.6,.6,.8)*q;
     float ref=smoothstep(.35,.9,dot(c,vec3(.33)));
-    // Solaire : l'ombre des feuilles bouge sur le mur et la pierre
-    float o=fb(vec2(b.x*3.+sin(t*.35)*.25,b.y*6.+cos(t*.28)*.2));
-    c*=vec3(1.)+uW.y*(smoothstep(.35,.62,o)-.5)*.2*(1.-smoothstep(.0,.25,d)*.75)*vec3(.85,1.,1.25);
-    // Obsidienne : les rayons glissent, l'ambre respire comme une braise
-    float br=max(c.r-c.b*1.4,0.); c*=1.+uW.x*(br*(.35+.35*sin(t*1.1+u.y*9.+u.x*5.))+(fb(vec2(b.x*1.6-t*.05,b.y*5.))-.45)*.35);
-    // Brume : la vapeur passe
-    float v=fb(vec2(q.x*2.2-t*.06,q.y*2.6+t*.03)+fb(q*3.+t*.05)); c=mix(c,vec3(.72,.75,.83),uW.z*smoothstep(.45,1.05,v)*.42);
+    if(uW.y>.5){ // Solaire : l'ombre des feuilles bouge sur le mur et la pierre
+      float o=fb(vec2(b.x*3.+sin(t*.35)*.25,b.y*6.+cos(t*.28)*.2));
+      c*=vec3(1.)+(smoothstep(.35,.62,o)-.5)*.26*(1.-smoothstep(.0,.25,d)*.75)*vec3(.85,1.,1.25);
+    } else if(uW.x>.5){ // Obsidienne : l'ambre respire, les rayons glissent, une fumée monte derrière le flacon
+      float br=max(c.r-c.b*1.4,0.); c*=1.+br*(.35+.35*sin(t*1.1+u.y*9.+u.x*5.))+(fb(vec2(b.x*1.6-t*.05,b.y*5.))-.45)*.35;
+      vec2 s=vec2(q.x*2.1+sin(q.y*2.4+t*.35)*.22,q.y*1.25+t*.20); float w=fb(s*1.7+vec2(t*.05,0.)); float f=fb(s*vec2(2.3,1.15)+w*1.9);
+      float vo=smoothstep(.40,.86,f)*smoothstep(1.86,1.15,q.y)*(.35+.65*smoothstep(.1,.9,q.y))*(.55+.45*smoothstep(-.1,.35,abs(q.x-.5)));
+      c+=vo*vec3(.36,.255,.165)*(.42+ref*.9);
+    } else { // Brume : deux nappes de vapeur, la plus proche rase la pierre
+      float v=fb(vec2(q.x*1.9-t*.075,q.y*2.4+t*.035)+fb(q*2.6+t*.05)); float n=fb(vec2(q.x*1.3+t*.11,q.y*3.4-t*.02)+fb(q*1.9-t*.06)*1.2);
+      c=mix(c,vec3(.74,.77,.85),smoothstep(.42,1.02,v)*.50); c=mix(c,vec3(.80,.83,.90),smoothstep(.40,.95,n)*smoothstep(1.02,1.72,q.y)*.62);
+    }
     c=mix(c,uF,smoothstep(.0,.6,d)*uBord);
     c+=(h1(gl_FragCoord.xy+fract(t))-.5)/140.;
     gl_FragColor=vec4(c,1.);
@@ -59,7 +64,7 @@ export const FLACON = {
     vU=uv; vP=p; vN=n; vZ=z; gl_Position=vec4(px/uE*2.-1.,.5-q.z*.2,1.);
   }`,
   f: /* glsl */`precision highp float; ${COUPE}
-  uniform sampler2D uF; uniform vec4 uCorps,uCap; uniform vec2 uR,uLum; uniform vec3 uW; uniform float uT,uEstCap,uA,uB; varying vec2 vU,vP; varying vec3 vN; varying float vZ; ${BRUIT}
+  uniform sampler2D uF; uniform vec4 uCorps,uCap; uniform vec2 uR,uLum; uniform vec3 uW; uniform float uT,uEstCap,uA,uB,uGl; varying vec2 vU,vP; varying vec3 vN; varying float vZ; ${BRUIT}
   void main(){
     coupe(); vec2 u=vU; vec2 r=vec2((vP.x-uCorps.x)/(uCorps.z-uCorps.x),(vP.y-uCorps.y)/(uCorps.w-uCorps.y)); // 0 à 1 dans le corps
     float corps=step(0.,r.y)*(1.-uEstCap);
@@ -76,10 +81,14 @@ export const FLACON = {
     // reflet de fenêtre sur la face, seulement quand elle tourne
     float x=r.x+r.y*.18-.5-uR.y*3.2-uLum.x*.5; float vi=(smoothstep(-.34,-.31,x)*smoothstep(-.16,-.19,x)+.5*smoothstep(-.13,-.12,x)*smoothstep(-.07,-.08,x))*smoothstep(1.,.1,r.y)*corps*smoothstep(0.,.02,r.y);
     k+=vi*vec3(1.,.97,.92)*.075*(1.-etiq*.55);
+    // un reflet doré traverse le verre de temps en temps, et à chaque survol
+    float gx=r.x+r.y*.42; float g1=fract(uT/8.5+uW.x*.33+uW.z*.66)*4.2-.7; float g2=uGl*2.6-.7;
+    float gl=exp(-pow((gx-g1)*8.,2.))+.45*exp(-pow((gx-g1-.17)*22.,2.))+(exp(-pow((gx-g2)*7.,2.))+.5*exp(-pow((gx-g2-.18)*20.,2.)))*1.25*step(.001,uGl)*step(uGl,.999);
+    k+=gl*corps*(1.-etiq*.82)*vec3(1.,.93,.80)*(.055+pow(lu,1.15)*.62);
     // ombrage du volume quand on le tourne
     k*=1.+vN.x*uR.y*.9*(1.-etiq*.3);
-    if(uEstCap>.5){ float s=pow(max(dot(normalize(vN),normalize(vec3(-.55-uLum.x*.8,.2,.8))),0.),18.); k+=vec3(1.,.95,.86)*s*.10; k*=1.+uB*.2; }
-    k=mix(k,vec3(.72,.75,.83),uW.z*.16*smoothstep(.5,1.,fb(vec2(vP.x*2.2-uT*.07,vP.y*2.)+fb(vP*2.6+uT*.05)))*(1.-etiq*.6));
+    if(uEstCap>.5){ float s=pow(max(dot(normalize(vN),normalize(vec3(-.55-uLum.x*.8,.2,.8))),0.),18.); k+=vec3(1.,.95,.86)*(s*.10+exp(-pow((r.x-g1*.8)*5.,2.))*.07); k*=1.+uB*.2; }
+    k=mix(k,vec3(.72,.75,.83),uW.z*.22*smoothstep(.5,1.,fb(vec2(vP.x*2.2-uT*.07,vP.y*2.)+fb(vP*2.6+uT*.05)))*(1.-etiq*.6));
     gl_FragColor=vec4(k,c.a*uA);
   }`,
 };
@@ -103,6 +112,26 @@ export const LETTRE = {
 /* Le fondu sous les textes : la couleur du décor gagne un côté de l'image, ou le bas */
 export const VOILE = {
   v: `varying vec2 vS; void main(){ vS=position.xy*.5+.5; gl_Position=vec4(position.xy,.1,1.); }`,
-  f: /* glsl */`precision highp float; uniform vec3 uF; uniform vec3 uV; varying vec2 vS; ${BRUIT}
-  void main(){ float g=(1.-smoothstep(.26,.54,vS.x))*uV.x, d=smoothstep(.46,.72,vS.x)*uV.y, b=(1.-smoothstep(.2,.52,vS.y))*uV.z; float a=max(max(g,d),b); a+=(h1(gl_FragCoord.xy)-.5)/200.; gl_FragColor=vec4(uF,clamp(a,0.,1.)*.97); }`,
+  f: /* glsl */`precision highp float; uniform vec3 uF; uniform vec3 uV; uniform float uL,uEc; varying vec2 vS; ${BRUIT}
+  void main(){ float g=(1.-smoothstep(mix(.26,.20,uL),mix(.54,.38,uL),vS.x))*uV.x, d=smoothstep(mix(.46,.62,uL),mix(.72,.80,uL),vS.x)*uV.y, b=(1.-smoothstep(.2,.52,vS.y))*uV.z; float a=max(max(g,d),b); a+=(h1(gl_FragCoord.xy)-.5)/200.; a=clamp(a,0.,1.)*.97; // une lame de lumière passe quand on change de parfum
+    float l=exp(-pow((vS.x+vS.y*.35-uEc*2.1+.35)*3.6,2.))*sin(min(uEc,1.)*3.1416)*.62; gl_FragColor=vec4(mix(uF,vec3(1.,.86,.62),l/max(a+l,.001)),min(1.,a+l)); }`,
+};
+
+/* Ce qui flotte dans l'air : pétales de Solaire, étincelles d'Obsidienne, gouttelettes de Brume */
+export const AIR = {
+  v: /* glsl */`uniform vec4 uCam; uniform vec2 uE,uC,uLum; uniform vec3 uW; uniform float uT,uVite; attribute vec4 gr; varying vec2 vU; varying float vA,vL;
+  void main(){
+    float pet=uW.y, t=uT*(.5+gr.z*.7), vie=fract(gr.x+t*(pet>.5?.052:(uW.x>.5?.085:.03))); float pro=.55+gr.y*.9; // proche ou lointain
+    vec2 w; float ta,a=gr.w*6.283+t*(.5+gr.y);
+    if(pet>.5){ w=vec2(fract(gr.y*7.31+gr.w)*1.7-.35+sin(t*.55+gr.w*6.)*.13+vie*.16,-.12+vie*2.25); ta=.034*pro; }
+    else if(uW.x>.5){ w=vec2(fract(gr.y*5.17+gr.w)*1.5-.25+sin(t*.8+gr.x*9.)*.07,1.75-vie*1.7); ta=.0062*pro; }
+    else { w=vec2(fract(gr.y*3.7+gr.w)*1.6-.3+vie*.25,1.7-vie*1.3+sin(t*.4+gr.x*8.)*.05); ta=.0085*pro; }
+    w+=uLum*.035*pro; w.y+=uVite*.10*pro;
+    vec2 p=position.xy*ta; if(pet>.5){ p*=vec2(1.,1.5); p.x*=cos(a*1.15)*.85+.15; p.y*=.72+.28*sin(a*.8); p=vec2(p.x*cos(a*.5)-p.y*sin(a*.5),p.x*sin(a*.5)+p.y*cos(a*.5)); }
+    w+=p; vec2 px=vec2(uC.x+(w.x-uCam.x)*uCam.z,uC.y-(w.y*.5-uCam.y)*uCam.z*2.);
+    vU=position.xy*.5+.5; vL=.93+.13*cos(a*1.15); vA=smoothstep(0.,.10,vie)*smoothstep(1.,.86,vie)*(pet>.5?.96:(.35+.65*abs(sin(t*2.+gr.x*20.)))); gl_Position=vec4(px/uE*2.-1.,.05,1.);
+  }`,
+  f: /* glsl */`precision highp float; ${COUPE} uniform sampler2D uPe; uniform vec3 uW; varying vec2 vU; varying float vA,vL;
+  void main(){ coupe(); if(uW.y>.5){ vec4 c=texture2D(uPe,vU); gl_FragColor=vec4(c.rgb*vL,c.a*vA); }
+    else { float r=length(vU-.5)*2.; float g=exp(-r*r*5.)*1.1*smoothstep(1.,.6,r); gl_FragColor=vec4(uW.x>.5?vec3(1.,.62,.24):vec3(.93,.96,1.),g*vA*(uW.x>.5?1.:.42)); } }`,
 };

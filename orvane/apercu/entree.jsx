@@ -5,8 +5,10 @@ import Accueil from '../src/vues/Accueil';
 import Produit from '../src/vues/Produit';
 import { Collection, Favoris, Commande, Confirmation } from '../src/vues/Boutique';
 import { Maison, Faq, Contact, Legal, Sequences, Perdu } from '../src/vues/Pages';
+import Quiz from '../src/vues/Quiz';
+import { PageCoffret } from '../src/vues/PageCoffret';
 import { parId } from '../src/lib/parfums';
-const P = { '/': Accueil, '/collection': Collection, '/favoris': Favoris, '/commande': Commande, '/commande/confirmation': Confirmation, '/maison': Maison, '/faq': Faq, '/contact': Contact, '/sequences': Sequences };
+const P = { '/': Accueil, '/collection': Collection, '/favoris': Favoris, '/coffret': PageCoffret, '/parfum-ideal': Quiz, '/commande': Commande, '/commande/confirmation': Confirmation, '/maison': Maison, '/faq': Faq, '/contact': Contact, '/sequences': Sequences };
 function Page() {
   const c = usePathname(), id = c.startsWith('/parfums/') && c.slice(9), C = P[c];
   if (id && parId(id)) return <Produit key={id} id={id} />;
