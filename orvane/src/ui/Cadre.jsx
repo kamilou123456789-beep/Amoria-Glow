@@ -64,7 +64,7 @@ function Entete({ ch, sombre }) {
 
 export default function Cadre({ children }) {
   const ch = usePathname(), router = useRouter(), rideau = useRef(), attente = useRef(null), tournage = useBoutique((s) => s.tournage);
-  const parfum = useBoutique((s) => s.parfum), quiz = useBoutique((s) => s.quiz), sombre = /parfum-ideal/.test(ch) ? quiz.length < 4 || parId(parfum).sombre : a3d(ch) && parId(parfum).sombre;
+  const parfum = useBoutique((s) => s.parfum), quiz = useBoutique((s) => s.quiz), decor = useBoutique((s) => s.decor), sombre = (decor && /collection/.test(ch)) || a3d(ch) ? parId(parfum).sombre : /parfum-ideal/.test(ch) && (quiz.length < 4 || parId(parfum).sombre);
 
   useEffect(() => {
     useBoutique.persist.rehydrate();

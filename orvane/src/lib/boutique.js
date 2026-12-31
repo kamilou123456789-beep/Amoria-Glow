@@ -20,6 +20,7 @@ export const useBoutique = create(persist((set, get) => ({
   pret: false,            // la 3D a dessiné sa première image
   sans3d: false,          // WebGL absent
   fige: false,            // la 3D s'arrête un instant pendant l'animation du coffret
+  decor: false,           // le décor de la collection passe sous la barre du haut
   tournage: false,        // séquences : l'interface disparaît
   ouvrir: (panneau) => set({ panneau }),
   fermer: () => set({ panneau: null }),
